@@ -8,6 +8,7 @@ import torch.nn as nn
 
 from MushafDataProvider import MushafDataProvider
 from MushafDataset import MushafDataset
+from RootsLSTMModel import RootsLSTMModel
 from RootsModel import RootsModel
 
 # from sklearn.metrics import classification_report
@@ -16,7 +17,7 @@ print(f"PyTorch version: {torch.__version__}\n")
 
 """Goal: predict the triliteral root from a given word """
 
-batch_size = 16
+batch_size = 32
 
 
 # Check if CUDA or MPS are available
@@ -67,6 +68,16 @@ print(f"train examples = {len(train_set)}, validation examples = {len(test_set)}
 model = RootsModel(
     len(roots_dataset.vectorizer.vocabulary_), 128, len(roots_dataset.labels)
 )
+"""
+model = RootsLSTMModel(
+    vocab_size=len(roots_dataset.vectorizer.vocabulary_),
+    embedding_dim=math.ceil((len(roots_dataset.labels) ** 0.25)),  # 128,
+    hidden_size=256,
+    num_labels=len(roots_dataset.labels),
+    padding_idx=roots_dataset.vectorizer.index_of("<pad>"),
+)
+"""
+
 print(model)
 
 # batch_first=True: Ensures the input tensor is in the format (batch_size, sequence_length, features).
@@ -77,7 +88,7 @@ criterion = nn.CrossEntropyLoss()
 
 # optimizer = torch.optim.SGD(model.parameters(), lr=learning_rate)
 optimizer = torch.optim.Adam(
-    model.parameters(), lr=0.001
+    model.parameters(), lr=0.002
 )  # default lr for Adam is 0.001
 
 report_every = 10
@@ -119,7 +130,7 @@ for epoch in range(1):
         print(f"Loss: {loss.item():.4f}")
 
         loss.backward()
-        # nn.utils.clip_grad_norm_(model.parameters(), 3)
+        nn.utils.clip_grad_norm_(model.parameters(), 3)
         optimizer.step()
 
         if batch_idx % report_every == 0:
@@ -135,36 +146,3 @@ print(f"Training completed in {end - start:.2f} seconds.")
 # print(report)
 # report = classification_report(true_labels, predicted_labels)
 # print(report)
-
-sys.exit(0)
-# --------------------------------#
-
-"""
-"One heuristic is to use the fourth root of the number of categories (number_of_categories**0.25), though this is not a strict rule."
-"""
-# desired dimension of the character embeddings. TODO but is it optimal?
-embedding_dim = math.ceil((len(roots_dataset.labels) ** 0.25))
-num_embeddings = len(
-    roots_dataset.vectorizer.vocabulary_
-)  # Size of the character vocabulary
-
-print(
-    f"Number of unique characters (num_embeddings): {num_embeddings}, Embedding dimension: {embedding_dim}"
-)
-
-# TODO actually use the embedding layer in the model...
-# Wait, I think embedding_dim is the **desired** size of the resulting embedding.
-char_embedding_layer = nn.Embedding(
-    num_embeddings,
-    embedding_dim,
-    padding_idx=roots_dataset.vectorizer.index_of(
-        "<pad>"
-    ),  # get the numeric index of the <pad> token
-    # L2 norm (from Gus)
-    norm_type=2,  # ME: why this?
-    # max val for a dim. will be 1 (from Gus)
-    max_norm=1,  # ME: why this?
-)
-
-# https://docs.pytorch.org/tutorials/intermediate/char_rnn_classification_tutorial.html says we need to convert Unicode to plain ASCII to limit the RNN input layers.
-# - [ ] How does Torch RNNs handle Unicode input? Do we need to pre-process it to ASCII?
