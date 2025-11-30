@@ -1,13 +1,12 @@
-# from typing import Literal
-# from sklearn.feature_extraction import DictVectorizer
-
 import pandas as pd
 import torch
 from icu import Collator, Locale
 from torch.utils.data import Dataset
 from torchtyping import TensorType
 
+# TODO rename to ArabicRootVectorizer? because that's all it does now.
 from ArabicCharVectorizer import ArabicCharVectorizer
+from ArabicEmbeddingVectorizer import ArabicEmbeddingVectorizer
 
 
 class MushafDataset(Dataset):
@@ -16,10 +15,21 @@ class MushafDataset(Dataset):
         self._data: pd.DataFrame = data
         self._max_word_len: int = self._data["normalized"].str.len().max()
 
-        # print(f"MushafDataset: Max word length in dataset: {self._max_word_len}")
+        self._device = torch.get_default_device()
+        # print(f"MushafDataset: Using device = {self._device}")
 
         self._vectorizer = ArabicCharVectorizer(locale)
-        self._vectorizer.fit(self._data["normalized"])
+        # needs to be the column of words instead of root, in order to make a complete alphabet.
+        self._vectorizer.fit(self._data["normalized"])  # vocabulary_ is now available
+
+        # print(self._vectorizer.vocabulary_)
+
+        self._embedder = ArabicEmbeddingVectorizer(
+            locale, alphabet=self._vectorizer.vocabulary_, device=self._device
+        )
+
+        self._embedder.fit(self._data["normalized"])
+        # print(self._embedder.embedding)
 
         # pseudo-vectorizer for the actual roots, i.e. the labels.
         # freeze the mapping by sorting it else we could get different models on separete runs of the same data
@@ -27,9 +37,10 @@ class MushafDataset(Dataset):
             self._data["root"].apply(lambda x: "".join(x)).unique(),
             key=self._collator.getSortKey,
         )
-        # TODO Or, dict(enumerate(sorted_roots))
+
         self.label_to_idx = {root: idx for idx, root in enumerate(sorted_roots)}
         self.idx_to_label = {idx: root for root, idx in self.label_to_idx.items()}
+        # TODO Or, dict(enumerate(sorted_roots))
 
         # self.locale: str = locale
         # self.words: pd.Series = data["normalized"]
@@ -57,14 +68,23 @@ class MushafDataset(Dataset):
         # )
 
         # vectorizer pads the samples to max_word_len
-        sample: TensorType[torch.float32] = self._vectorizer.transform(
+        sample: TensorType[torch.float32] = self._embedder.transform(
             current_row["normalized"], padding=True, max_len=self._max_word_len
         )
-        # TODO could get the labels from the vectorizer and call it the vectorizer's vocab.
-        label: TensorType[torch.float32] = torch.tensor(
-            [self.label_to_idx["".join(current_row["root"])]],
-            dtype=torch.float32,  # supposed to be "long" for CrossEntropyLoss
-        )
 
-        # TODO tensorize it here instead of in ArabicCharVectorizer?
+        # DEBUG
+        # print(current_row["normalized"], current_row["root"])
+
+        # !! mps device on M3 Max only supports float32, not float64
+        label: TensorType[torch.float32] = torch.tensor(
+            self._vectorizer.transform(current_row["root"], one_hot=True),
+            dtype=torch.float32,
+        )
+        # it doesn't like torch.long AKA int64 (on MPS device)?
+
+        # label: TensorType[torch.float32] = torch.tensor(
+        # [self.label_to_idx["".join(current_row["root"])]],
+        # dtype=torch.float32,  # supposed to be "long" for CrossEntropyLoss
+        # )
+
         return sample, label  # , current_row["normalized"], current_row["root"]

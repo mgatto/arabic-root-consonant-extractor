@@ -1,11 +1,8 @@
 from functools import reduce
 from typing import Dict, Iterable, List, Optional, Self, Set
 
-# import pandas as pd
-import torch
 from icu import Collator, Locale
 from sklearn.base import BaseEstimator, TransformerMixin
-from torchtyping import TensorType
 
 
 class ArabicCharVectorizer(BaseEstimator, TransformerMixin):
@@ -14,7 +11,9 @@ class ArabicCharVectorizer(BaseEstimator, TransformerMixin):
     def __init__(self, locale: str) -> None:
         self.collator = Collator.createInstance(Locale(locale))
         self.vocabulary_: List[str] = []
-        self.control_tokens: List[str] = ["<pad>", "<unk>", "<sos>", "<eos>"]
+
+        # pad=0 and unk=1, very good.
+        self.control_tokens: List[str] = ["<pad>", "<unk>"]
 
     def __repr__(self) -> str:
         return f"ArabicCharVectorizer(vocabulary_len={len(self.vocabulary_)})"
@@ -52,27 +51,32 @@ class ArabicCharVectorizer(BaseEstimator, TransformerMixin):
     def transform(
         self,
         text: str,
-        padding: bool = True,
-        max_len: int = 20,  # only optional when padding is False
-    ) -> TensorType[torch.long]:
-        """Convert `text` into a list of integer indices.
-
-        max_len can be calculated from df["normalized"].str.len().max()
+        one_hot: bool = False,
+        # padding: bool = True,
+        # max_len: int = 20,  # only optional when padding is False
+    ) -> List[int]:
+        """
+        Convert `text` into a list of integer indices.
         Unknown characters are mapped to `<unk>`.
         """
         indices = [
             self._index_map.get(ch, self.control_tokens.index("<unk>")) for ch in text
         ]
 
-        # print(
-        # f"ArabicCharVectorizer: received max_len arg '{max_len}' for text '{text}' to indices length {len(indices)}"
-        # )
+        one_hot_indices: List[int] = []
+        if one_hot:
+            vocab_size = len(self.vocabulary_)
+            for idx in indices:
+                one_hot_vector = [0] * vocab_size
+                one_hot_vector[idx] = 1
+                one_hot_indices.extend(one_hot_vector)
+            return one_hot_indices
 
         # Pad or truncate to max_len
-        if padding and len(indices) < max_len:
-            indices += [self._index_map["<pad>"]] * (max_len - len(indices))
-        else:
-            indices = indices[:max_len]
+        # if padding and len(indices) < max_len:
+        # indices += [self._index_map["<pad>"]] * (max_len - len(indices))
+        # else:
+        # indices = indices[:max_len]
 
         """clever padding method from the O'Reilly book:
 
@@ -81,12 +85,19 @@ class ArabicCharVectorizer(BaseEstimator, TransformerMixin):
             out_vector[len(indices):] = self.cbow_vocab.mask_index
         """
 
-        # TODO !! mps device on M3 Max only support float32! not float64
-        return torch.tensor(
-            indices, dtype=torch.long
-        )  # it doesn't like torch.long AKA int64 (on MPS device?)
+        return indices
 
-    def inverse_transform(self, indices: List[int]) -> str:
-        """Convert a list of integer indices back to the original text."""
-        chars = [self._char_map.get(idx, "<unk>") for idx in indices]
-        return "".join(chars)
+    def inverse_transform(self, indices: List[int]) -> List[str]:
+        """Convert a list of integer indices back to the original list of roots."""
+        return [self._char_map.get(idx, "<unk>") for idx in indices]
+        # return "".join(chars)
+
+
+# TODO
+# @classmethod
+# def from_serializable(cls, contents):
+# """ instantiates the Vocabulary from a serialized dictionary """
+# return cls(**contents)
+
+# def def to_serializable(self):
+# """ returns a dictionary that can be serialized """ Not necessarily saving a file.
