@@ -3,11 +3,6 @@ from typing import Literal
 
 import pandas as pd
 
-# import pyarrow as pa
-# import pyarrow.parquet as pq
-
-# import torch
-
 
 class MushafDataProvider:
     """Data provider for al-Mus'haf dataset."""
@@ -16,20 +11,15 @@ class MushafDataProvider:
     # lzo is not supported in the C++ implementation of PyArrow...
     compression_type = "snappy"  # same as pyarrow's default (?)
 
-    """
-    """
-
     def __init__(self, csv_file_path: str) -> None:
         # TODO path is valid path-like string
         self.file_path: str = csv_file_path
         self.df: pd.DataFrame | None = None
 
-    """
-    al-MusHaf's CSV format is custom encoded in this default charset and separated with semi-colons.
-    https://en.wikipedia.org/wiki/Windows-1256
-    """
-
     def load_csv(self, encoding="windows-1256", sep=";") -> bool:
+        """al-MusHaf's CSV format is custom encoded in the Windows-1256 charset and separated with semi-colons.
+        https://en.wikipedia.org/wiki/Windows-1256
+        """
         try:
             self.df = pd.read_csv(self.file_path, encoding=encoding, sep=sep)
             return True
@@ -43,9 +33,6 @@ class MushafDataProvider:
             return False
         # finally:
 
-    """
-    """
-
     def prepare_roots(
         self,
         classification: Literal["strong", "weak"] = "strong",
@@ -54,7 +41,7 @@ class MushafDataProvider:
         try:
             loaded: bool = False  # self.df is not None
 
-            # TODO load if not already
+            #  load if not already
             if self.df is None:
                 loaded = self.load_csv()
 
