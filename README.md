@@ -1,10 +1,163 @@
-# Task
 
-See https://uazhlt-ms-program.github.io/ling-582-fall-2025-course-blog/assignments/course-project
+# Arabic Root Prediction Model
+
+A deep learning model for predicting Arabic triliteral roots from words using a character-level bidirectional LSTM architecture. This project trains and evaluates a neural network model on the Al-Mus'haf Arabic Corpus dataset<sup>1</sup> to predict the three-letter root forms of Arabic words.
+
+This modest experiment only considers non-weak triliterals for simplicity at this early stage; Geminated triliterals are handled, though.
+
+## Features
+
+- **Character-level bidirectional LSTM** with learned character embeddings
+- **Early stopping** to prevent overfitting
+- **Comprehensive evaluation metrics** including root-level exact match accuracy and character-level metrics
+- **Rich console output** with formatted tables and visualizations
+- **CUDA support** for GPU acceleration
+- **MPS support** for GPU acceleration on MacOS
+- **Docker containerization** for reproducible environments
+
+## Model Architecture
+
+The model uses a bidirectional LSTM with:
+
+- Learned character embeddings (38-character alphabet)
+- Dropout regularization (0.5)
+- Multi-layer architecture (2 layers, 192 hidden dimensions)
+- Output projection to predict 3-character triliteral roots
+
+## Building the Docker Container
+
+To build the Docker image with CUDA 12.4.1 support:
+
+```bash
+docker build -t arabic-root-predictor .
+```
+
+The Dockerfile uses `mambaorg/micromamba:cuda12.4.1-ubuntu22.04` as the base image and includes:
+
+- Python 3.11 environment
+- All required dependencies from `environment.yml`
+- PyTorch 2.8.0 with CUDA 12.4 support
+- Pre-configured Arabic locale support
+
+### Running the Docker Container
+
+By default, the container shows help information:
+
+```bash
+docker run arabic-root-predictor
+```
+
+To run training/evaluation:
+
+```bash
+docker run -v $(pwd)/data:/app/data -v $(pwd)/models:/app/models -v $(pwd)/results:/app/results arabic-root-predictor --retrain
+```
+
+**Note:** Use volume mounts for `data/`, `models/`, and `results/` directories to persist data and outputs outside the container.
+
+## Running it locally in Python
+
+### Prerequisites
+
+1. **Using conda/micromamba** (recommended):
+
+   ```bash
+   micromamba env create -f environment.yml
+   micromamba activate roots-predictor
+   ```
+
+2. **Using pip**:
+
+   ```bash
+   pip install -r requirements.txt
+   pip install torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu124
+   ```
+
+### Basic Usage
+
+Show help information:
+
+```bash
+python main.py --info
+```
+
+Run evaluation (loads saved model if available):
+
+```bash
+python main.py
+```
+
+Force retraining from scratch:
+
+```bash
+python main.py --retrain
+```
+
+Rebuild dataset from CSV (must be done after edits to `MushafDataProvider.py`):
+
+```bash
+python main.py --rebuild-data
+```
+
+Combine options:
+
+```bash
+python main.py --retrain --rebuild-data
+```
+
+### Command-Line Options
+
+- `--info`: Display comprehensive help information and exit (default behavior in Docker)
+- `--retrain`: Force retraining even if a saved model exists at `models/best_root_predictor.pth`
+- `--rebuild-data`: Force rebuilding the dataset from CSV even if `data/mushaf_roots_dataset.parquet` exists
+
+## Configuration
+
+You can change the model's hyperparameters by editing them after this line in `main.py`:
+
+```python
+if __name__ == "__main__":
+```
+
+These include the train/dev/test split, number of epochs, batch size, learning rate, and model architecture parameters. Future versions may accept a configuration file.
+
+### Default Hyperparameters
+
+- **Train/Validation/Test Split**: 80%/10%/10%
+- **Batch Size**: 16
+- **Number of Epochs**: 100
+- **Learning Rate**: 0.0015
+- **Hidden Dimension**: 192
+- **Number of Layers**: 2
+- **Dropout**: 0.5
+
+## Output
+
+The model generates several outputs:
+
+- **Model Checkpoint**: `models/best_root_predictor.pth` (saved automatically during training)
+- **Training Plot**: `results/training_losses.png` (only when `--retrain` is used)
+- **Console Output**:
+  - Model metadata (architecture, parameters, dataset info)
+  - Training results (if retrained)
+  - Evaluation metrics on test set
+  - Sample predictions table
+
+## Dataset
+
+The model uses the **Al-Mus'haf Corpus Arabic standard tagset**, filtered to:
+
+- 3-character (triliteral) roots only
+- Strong roots only
+- Preprocessed and cached as `data/mushaf_roots_dataset.parquet`
+
+### Citation
 
 
-# Notes
-- You are not obligated to use Python
-- You may delete or alter any files in this repository
-- You are free to add dependencies
-  - Ensure that your code can be installed/used on another machine running Linux or MacOS (consider containerizing your project with Docker or an equivalent technology)
+> 1. Imad Zeroual and Abdelhak Lakhouaja, "A new Quranic Corpus rich in morphosyntactical information", International Journal of Speech Technology (IJST), 2016, (DOI) 10.1007/s10772-016-9335-7.
+
+## Requirements
+
+- Python 3.11
+- PyTorch 2.8.0 (with CUDA 12.4 support for GPU)
+- See `environment.yml` or `requirements.txt` for full dependency list
