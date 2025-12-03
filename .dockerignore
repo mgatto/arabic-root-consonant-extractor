@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.git/
+.venv/
+venv/
+*.pth
+*.pt
+results/
+*.log
+.DS_Store

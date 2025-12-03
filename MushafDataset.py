@@ -4,32 +4,31 @@ from icu import Collator, Locale
 from torch.utils.data import Dataset
 from torchtyping import TensorType
 
-# TODO rename to ArabicRootVectorizer? because that's all it does now.
 from ArabicCharVectorizer import ArabicCharVectorizer
-from ArabicEmbeddingVectorizer import ArabicEmbeddingVectorizer
 
 
 class MushafDataset(Dataset):
+    """Dataset for the al-Mus'haf dataset."""
+
     def __init__(self, data: pd.DataFrame, locale) -> None:
+        """
+        Initialize the MushafDataset.
+
+        Args:
+            data (pd.DataFrame): The dataframe containing the data.
+            locale (str): The locale to use for the dataset.
+        """
         self._collator = Collator.createInstance(Locale(locale))
         self._data: pd.DataFrame = data
         self._max_word_len: int = self._data["normalized"].str.len().max()
 
         self._device = torch.get_default_device()
-        # print(f"MushafDataset: Using device = {self._device}")
 
-        self._vectorizer = ArabicCharVectorizer(locale)
+        self._char_vectorizer = ArabicCharVectorizer(locale)
         # needs to be the column of words instead of root, in order to make a complete alphabet.
-        self._vectorizer.fit(self._data["normalized"])  # vocabulary_ is now available
-
-        # print(self._vectorizer.vocabulary_)
-
-        self._embedder = ArabicEmbeddingVectorizer(
-            locale, alphabet=self._vectorizer.vocabulary_, device=self._device
-        )
-
-        self._embedder.fit(self._data["normalized"])
-        # print(self._embedder.embedding)
+        self._char_vectorizer.fit(
+            self._data["normalized"]
+        )  # vocabulary_ is now available
 
         # pseudo-vectorizer for the actual roots, i.e. the labels.
         # freeze the mapping by sorting it else we could get different models on separete runs of the same data
@@ -38,53 +37,67 @@ class MushafDataset(Dataset):
             key=self._collator.getSortKey,
         )
 
-        self.label_to_idx = {root: idx for idx, root in enumerate(sorted_roots)}
-        self.idx_to_label = {idx: root for root, idx in self.label_to_idx.items()}
+        self._label_to_idx = {root: idx for idx, root in enumerate(sorted_roots)}
+        self._idx_to_label = {idx: root for root, idx in self._label_to_idx.items()}
         # TODO Or, dict(enumerate(sorted_roots))
-
-        # self.locale: str = locale
-        # self.words: pd.Series = data["normalized"]
-        # self.word_vectors = self._vectorizer.fit(data["normalized"])
-        # self.labels: pd.Series = data["root"]
 
     @property
     def labels(self):
         """Expose unique labels to external code."""
-        return sorted(self.label_to_idx.keys())
+        return sorted(self._label_to_idx.keys())
         # TODO make it an instance variable to avoid sorting each time?
 
     @property
-    def vectorizer(self):
-        """Expose vectorizer itself to external code mostly to get char indices"""
-        return self._vectorizer
+    def char_vectorizer(self):
+        """Expose char vectorizer itself to external code mostly to get char indices"""
+        return self._char_vectorizer
+
+    @property
+    def max_len(self) -> int:
+        """Expose maximum word length in the dataset."""
+        return self._max_word_len
+
+    @property
+    def label_to_idx(self):
+        """Expose label to index mapping."""
+        return self._label_to_idx
+
+    @property
+    def idx_to_label(self):
+        """Expose index to label mapping."""
+        return self._idx_to_label
 
     def __len__(self):
         return len(self._data["root"])  # number of labels
 
     def __getitem__(self, idx: int):
         current_row: pd.Series = self._data.iloc[idx]
-        # print(
-        # f"MushafDataset: using instance var word length in dataset: {self._max_word_len}"
-        # )
 
-        # vectorizer pads the samples to max_word_len
-        sample: TensorType[torch.float32] = self._embedder.transform(
-            current_row["normalized"], padding=True, max_len=self._max_word_len
+        # Get character indices for the word
+        char_indices = self._char_vectorizer.transform(
+            current_row["normalized"], one_hot=False
         )
 
-        # DEBUG
-        # print(current_row["normalized"], current_row["root"])
+        # Pad or truncate to max_word_len
+        # Get <pad> token index from vocabulary
+        pad_idx = self._char_vectorizer.vocabulary_.index("<pad>")
+        if len(char_indices) < self._max_word_len:
+            # Pad with <pad> token
+            char_indices = char_indices + [pad_idx] * (
+                self._max_word_len - len(char_indices)
+            )
+        else:
+            # Truncate to max_word_len
+            char_indices = char_indices[: self._max_word_len]
 
-        # !! mps device on M3 Max only supports float32, not float64
+        # Convert to tensor (LongTensor for indices)
+        sample: TensorType[torch.long] = torch.tensor(char_indices, dtype=torch.long)
+
+        # Label: one-hot encoded root
         label: TensorType[torch.float32] = torch.tensor(
-            self._vectorizer.transform(current_row["root"], one_hot=True),
+            self._char_vectorizer.transform(current_row["root"], one_hot=True),
             dtype=torch.float32,
         )
         # it doesn't like torch.long AKA int64 (on MPS device)?
 
-        # label: TensorType[torch.float32] = torch.tensor(
-        # [self.label_to_idx["".join(current_row["root"])]],
-        # dtype=torch.float32,  # supposed to be "long" for CrossEntropyLoss
-        # )
-
-        return sample, label  # , current_row["normalized"], current_row["root"]
+        return sample, label

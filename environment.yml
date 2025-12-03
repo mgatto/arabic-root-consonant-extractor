@@ -1,0 +1,34 @@
+name: roots-predictor
+description: "Environment for Arabic root prediction model using bidirectional LSTM"
+version: 1.0
+channels:
+  - conda-forge
+  - defaults
+channel_priority: strict
+dependencies:
+  # Python and package manager
+  - python=3.11
+  - pip=24.1
+  
+  # Core ML/Data Science libraries (via conda for better dependency resolution)
+  - numpy=2.2.4
+  - pandas=2.2.3
+  - scikit-learn=1.6.1
+  - matplotlib=3.9.2
+  
+  # Pip-only packages
+  - pip:
+    # Text processing and localization
+    - PyICU==2.14
+    
+    # Console output formatting
+    - rich==13.7.0
+    
+    # Type hints for PyTorch
+    - torchtyping==0.1.5
+    
+    # Optional: Uncomment if needed for optimized parquet I/O
+    - pyarrow==18.0.0
+    
+    # Note: torch, torchvision, torchaudio are installed separately in Dockerfile
+    # with CUDA support via pip using --index-url https://download.pytorch.org/whl/cu124

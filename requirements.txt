@@ -1,0 +1,9 @@
+matplotlib==3.9.2
+numpy==2.2.4
+pandas==2.2.3
+PyICU==2.14
+rich==13.7.0
+scikit-learn==1.6.1
+torch==2.8.0
+torchtyping==0.1.5
+pyarrow==18.0.0

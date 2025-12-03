@@ -4,8 +4,7 @@ from typing import Dict, Iterable, List, Optional, Self, Set
 
 import pandas as pd
 import torch
-
-# from icu import Collator, Locale
+from icu import Collator, Locale
 from sklearn.base import BaseEstimator, TransformerMixin
 from torchtyping import TensorType
 
@@ -15,17 +14,22 @@ class ArabicEmbeddingVectorizer(BaseEstimator, TransformerMixin):
     vector of character embeddings for an input word."""
 
     def __init__(self, locale: str, alphabet: List[str], device: str) -> None:
-        # self.collator = Collator.createInstance(Locale(locale))
-        self.vocabulary_: List[str] = alphabet
+        self._collator = Collator.createInstance(Locale(locale))
+
+        # TODO replace with char_vectorizer.control_tokens.index(" ")
+        self._eos_char = " "  # space is a control token for <eos> or </s>
+        self.vocabulary_: List[str] = [self._eos_char] + alphabet
+
         self._device = device
 
         # default pseudo-vector to track char counts.
         self._initial_char_counts: Dict[str, int] = dict.fromkeys(
             sorted(list(self.vocabulary_)), 0
         )  # TODO self.vocabulary_ should be sorted already?
+        # TODO remove control tokens from the initial char counts?
 
         # instance variables not set at init time.
-        self._embedding_file = f"arabic_char_embedding_{locale}.parquet"
+        # self._embedding_file = f"data/arabic_char_embedding_{locale}.parquet"
         self._embedding_matrix: Optional[pd.DataFrame] = None
 
     def __repr__(self) -> str:
@@ -59,12 +63,21 @@ class ArabicEmbeddingVectorizer(BaseEstimator, TransformerMixin):
         # fill a dict of dicts with co-occurrence counts
         for word in X:
             # pairwise is ~ a k=2 window
-            for a, b in pairwise(word):
+            for a, b in pairwise(word + self._eos_char):
                 if a not in accumulator:
                     accumulator[a] = self._initial_char_counts.copy()
                     # copy(), else we get the same dict for each because of C references.
 
                 accumulator[a][b] += 1
+
+        # Make the dataframe all nice and neat by sorting the keys alphabetically using the collator.
+        accumulator = OrderedDict(
+            sorted(accumulator.items(), key=lambda x: self._collator.getSortKey(x[0]))
+        )
+        # Later, we can do more advanced stuff like sort columns by frequency of access?
+        #  = a micro-optimization at this scale.
+
+        # TODO remove control tokens from the accumulator?
 
         # make it a dataframe for easier querying and serializing later
         df = pd.DataFrame(accumulator)
@@ -102,6 +115,7 @@ class ArabicEmbeddingVectorizer(BaseEstimator, TransformerMixin):
             torch.from_numpy(representation).to(torch.float32).to(self._device)
         )
 
+        # TODO could use torch.nn.utils.rnn.pad_sequence() and possibly in the batching step instead?
         padding_tensor = torch.full(
             (1, self._embedding_matrix.shape[0]), 0, dtype=torch.float32
         ).to(self._device)
