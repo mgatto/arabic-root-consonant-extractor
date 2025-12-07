@@ -105,6 +105,35 @@ Combine options:
 python main.py --retrain --rebuild-data
 ```
 
+### Utility Scripts
+
+#### `duplicates.py` - Dataset Split Analysis
+
+The `duplicates.py` script analyzes the train/validation/test splits to identify duplicate words across sets. This is useful for detecting potential data leakage issues where the same word appears in multiple splits. This could occur if the filtering for duplicates uses the diacriticized form instead of the cleaned, normalized form without diacritics (<i>tashkeel</i>).
+
+**Purpose:**
+- Identifies words that appear in multiple dataset splits (train/val, train/test, val/test, or all three)
+- Helps ensure proper data separation for model evaluation
+- Provides detailed statistics about word distribution across splits
+
+**Usage:**
+
+```bash
+python duplicates.py
+```
+
+**What it does:**
+1. Loads the dataset from `data/mushaf_roots_dataset.parquet`
+2. Creates the same train/validation/test splits as `main.py` (using the same random seed for reproducibility)
+3. Analyzes the `normalized` column to find duplicate words across splits
+4. Displays:
+   - Count of unique words in each split
+   - Words appearing in multiple splits (train/val, train/test, val/test, all three)
+   - Detailed breakdown table showing which sets each duplicate word appears in
+   - Summary statistics including percentage of words that are duplicates
+
+**Note:** This script uses the same split configuration as `main.py` (80%/10%/10%) and the same random seed (2024) to ensure consistent results.
+
 ### Command-Line Options
 
 - `--info`: Display comprehensive help information and exit (default behavior in Docker)
