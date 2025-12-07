@@ -141,13 +141,14 @@ if __name__ == "__main__":
     # Initialize model with learned character embeddings
     model = RootsGeneratorModel(
         max_word_len=roots_dataset.max_len,  # maximum word length in dataset
-        char_dim=38,  # embedding dimension per character
-        hidden_dim=192,
+        char_dim=64,  # embedding dimension per character (64 is optimal for character-level models?)
+        hidden_dim=192,  # determined by trial and error and is in the middle of the range of 128-256
         num_layers=2,
         output_chars=3,  # triliteral root, so 3 characters in the root
-        alphabet_size=vocab_size,  # 38 characters in this dataset
+        alphabet_size=vocab_size,  # 38 characters in this dataset + 3 control tokens
         dropout=0.5,
         label_dim=114,  # one-hot encoded roots, so 114 = 38 * 3 characters
+        padding_idx=roots_dataset.char_vectorizer.index_of("<pad>"),
     )
 
     # Load saved model if it exists (unless --retrain is specified)

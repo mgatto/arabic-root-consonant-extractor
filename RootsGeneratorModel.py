@@ -106,11 +106,10 @@ class RootsGeneratorModel(nn.Module):
         x_seq = torch.cat([char_embeddings, label_expanded], dim=2)
 
         # Pass through bidirectional RNN
-        # Output shape: (batch_size, 11, 2 * hidden_dim) - forward and backward concatenated
-        rnn_out, (hidden, cell) = self.rnn(x_seq)
-        # rnn_out, hidden = self.rnn(x_seq) if using GRU
+        # Output shape: (batch_size, seq_len, 2 * hidden_dim) - forward and backward concatenated
+        _, (hidden, _) = self.rnn(x_seq)
 
-        # Use the last hidden state (or all outputs) for prediction
+        # Use the last hidden state for prediction
         # For bidirectional LSTM, hidden shape is (num_layers * 2, batch_size, hidden_dim)
         # Concatenate forward and backward final hidden states from the last layer
         # Forward: hidden[-2] (second to last), Backward: hidden[-1] (last)
