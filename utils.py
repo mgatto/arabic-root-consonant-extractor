@@ -329,6 +329,67 @@ def train_model(
     return train_losses, val_losses
 
 
+def plot_loss(
+    training_losses: list[float],
+    validation_losses: list[float],
+    results_dir: str = "results",
+) -> str | None:
+    """
+    Plot training and validation losses and save to file.
+
+    Args:
+        training_losses: List of training losses per epoch.
+        validation_losses: List of validation losses per epoch.
+        results_dir: Directory to save the plot (default: "results").
+
+    Returns:
+        Path to the saved plot file, or None if no plotting was performed.
+    """
+    if not training_losses or not validation_losses:
+        return None
+
+    # Create results directory if it doesn't exist
+    os.makedirs(results_dir, exist_ok=True)
+
+    # Show both the batches/epochs and the polynomial fit (i.e. trend line)
+    z = np.polyfit(range(len(training_losses)), training_losses, 2)
+    # p is a polynomial function that uses the calculated coefficients
+    p = np.poly1d(z)
+
+    plt.figure(figsize=(10, 6))
+
+    plt.plot(training_losses, label="Training Loss", marker="o")
+    plt.plot(
+        range(len(training_losses)),
+        p(range(len(training_losses))),
+        color="red",
+        linestyle="--",
+    )
+
+    plt.plot(validation_losses, label="Validation Loss", marker="s")
+    plt.plot(
+        range(len(validation_losses)),
+        p(range(len(validation_losses))),
+        color="green",
+        linestyle="--",
+    )
+    plt.xlabel("Epoch")
+    plt.ylabel("Loss")
+    plt.title("Training and Validation Losses")
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+
+    # Save the figure to results directory with timestamp
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    plot_filename = f"training_losses_{timestamp}.png"
+    plot_path = os.path.join(results_dir, plot_filename)
+    plt.savefig(plot_path, dpi=150)
+    plt.close()  # Close the figure to free memory
+
+    return plot_path
+
+
 def print_loss(training_losses: list[float], validation_losses: list[float]) -> None:
     """
     Print training and validation loss results in a formatted table and save plot.
@@ -368,46 +429,8 @@ def print_loss(training_losses: list[float], validation_losses: list[float]) -> 
     console.print()
 
     # Plot training and validation losses
-    if training_losses and validation_losses:
-        # Create results directory if it doesn't exist
-        results_dir = "results"
-        os.makedirs(results_dir, exist_ok=True)
-
-        # show both the batches/epochs and the polynomial fit (i.e. trend line)
-        z = np.polyfit(range(len(training_losses)), training_losses, 2)
-        # p is a polynomial function that uses the calculated coefficients
-        p = np.poly1d(z)
-
-        plt.figure(figsize=(10, 6))
-
-        plt.plot(training_losses, label="Training Loss", marker="o")
-        plt.plot(
-            range(len(training_losses)),
-            p(range(len(training_losses))),
-            color="red",
-            linestyle="--",
-        )
-
-        plt.plot(validation_losses, label="Validation Loss", marker="s")
-        plt.plot(
-            range(len(validation_losses)),
-            p(range(len(validation_losses))),
-            color="green",
-            linestyle="--",
-        )
-        plt.xlabel("Epoch")
-        plt.ylabel("Loss")
-        plt.title("Training and Validation Losses")
-        plt.legend()
-        plt.grid(True, alpha=0.3)
-        plt.tight_layout()
-
-        # Save the figure to results directory with timestamp
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        plot_filename = f"training_losses_{timestamp}.png"
-        plot_path = os.path.join(results_dir, plot_filename)
-        plt.savefig(plot_path, dpi=150)
-        plt.close()  # Close the figure to free memory
+    plot_path = plot_loss(training_losses, validation_losses)
+    if plot_path:
         console.print(f"\n[green]Training plot saved to '{plot_path}'[/green]")
 
 
