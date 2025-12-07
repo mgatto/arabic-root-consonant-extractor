@@ -1,0 +1,63 @@
+53e0996a feat: allow weak roots back in
+42e46d31 chore: explicitly add pyarrow
+8949b40a fix: linter warnings
+88dbe1e2 feat: unique filenames for saved loss graphs
+9d344604 feat: first draft of README
+01d99032 feat: abstract out displaying the help text
+90b48591 feat: solidify build stability with channels
+89e86712 feat: optimize container for flexibility and usefulness
+de6c3ba0 chore: hide python cache
+50fd9354 fix: show richer info automatically upon start
+9ac11fb7 feat: factor out printing to utils
+6eb49ef0 fix: can’t override argparse’s built-in help arg
+5b5d4b5f fix: rename file
+7862a226 feat: plot losses also in a docker container
+35363f8d feat: add help option to CLI
+7f198b19 feat: use micromamba for Docker image
+3e4208da chore: preserve essential docker file
+30f58e20 feat: leave out these files from Docker builds
+d6735105 feat: shuffle the test set
+46caa7ad feat: prettify the console output
+4bee3de1 fix: remove more duplicates
+470f7c6a fix: correct pinned dependencies
+3a5c8533 feat: switch to learnable embeddings
+af3732d1 fix: stabalize learning
+dcb8b74f feat: add early stopping
+0ccfb73a feat: convert to bidirectional.
+feebab6d fix: forgot this path
+285e29f1 feat: significant improvement in F1
+5da2b04b chore: lots of tidying up
+c6548d24 chore: preserve results
+6cf7895a fix: adjust runner to new dir structure
+dba93672 chore: move things into standard directories
+4766f9d2 chore: rename to match main repo
+9c09656a chore: train longer since previous run maxed out at the end of the epochs
+75bdc8e1 feat: ensure uniqueness for normalized
+4d48654b feat: 1% improvement in F1 score
+f17bd6a8 chore: minor edit
+47fa5951 feat: don’t exclude words with geminated final literals
+9db6b4eb Revert "feat: switch loss function"
+ea1226c8 feat: switch loss function
+d4dfd81b fix: pass zeros for labels
+dddf79ef fix: don’t use softmax afterall
+f2442d63 chore: fix linter warnings
+a1022c64 feat: factor out more functions
+813c6f9e chore: minor edits for neatness
+7f11fff1 feat: filter out roots with geminated finals
+e535876d feat: factor out model from main
+ddf01099 feat: rebuild data file
+f8c9c317 feat: add testing and standard metrics
+2982c07b fix: reconfigure dimension arithmetics
+7f186ff9 feat: force retraining if desired
+785a0fc0 fix: formally add eos alias
+231ebda9 feat: sort the columns lexicographically
+b4e7e7a6 feat: export the control tokens for use elsewhere
+295eac0f feat: load the saved model
+198ede79 feat: output metadata and prep for predictions!
+a311ec68 fix: updated alphabet length after <eos>
+a85ef704 chore: preserve dependencies
+8137d2de feat: concatenate the label’s one-hotted representation
+f420ceb2 feat: refactor to wire up the new model
+8af2e4c8 fix: embedding columns were missing last char of words
+0f1b720a begin integrating my own code
+07b4578b initial commit
