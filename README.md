@@ -3,7 +3,7 @@
 
 A deep learning model for predicting Arabic triliteral roots from words using a character-level bidirectional LSTM architecture. This project trains and evaluates a neural network model on the Al-Mus'haf Arabic Corpus dataset<sup>1</sup> to predict the three-letter root forms of Arabic words.
 
-This modest experiment only considers non-weak triliterals for simplicity at this early stage; Geminated triliterals are handled, though.
+This modest experiment initially considered only non-weak triliterals for simplicity at an earlier stage. Subsequent expansions also processed triliteral root with geminated final literals which reduced F1 by only 1%. Encouraged by these results, the final stage then allowed weak triliterals through the dataset filter with an expected decline in F1, but with still impressive early results.
 
 ## Features
 
@@ -17,12 +17,24 @@ This modest experiment only considers non-weak triliterals for simplicity at thi
 
 ## Model Architecture
 
-The model uses a bidirectional LSTM with:
+The model uses a bidirectional LSTM with the following architecture:
 
-- Learned character embeddings (38-character alphabet)
-- Dropout regularization (0.5)
-- Multi-layer architecture (2 layers, 192 hidden dimensions)
-- Output projection to predict 3-character triliteral roots
+**Input Processing:**
+- **Character embeddings**: Learned embeddings with 64 dimensions per character
+- **Character vocabulary**: ~38 Arabic characters + 3 control tokens (`<pad>`, `<unk>`, space) = ~41 total vocabulary size (space is used as an end of word marker)
+- **Label encoding**: One-hot encoded root labels with dimension `vocab_size × 3` (for 3-character triliteral roots)
+- **Label projection**: Linear layer that projects one-hot label vectors (vocab_size × 3) to match character embedding dimension (64)
+
+**LSTM Architecture:**
+- **Input concatenation**: Character embeddings (64 dim) + label projection (64 dim) = 128 dimensions per timestep
+- **Bidirectional LSTM**: 2 layers, 192 hidden dimensions per direction
+- **Dropout regularization**: 0.5
+- **Output**: Concatenated forward and backward hidden states (2 × 192 = 384 dimensions)
+
+**Output Layer:**
+- Projects final hidden state to predict 3 characters
+- Output shape: `(batch_size, 3, vocab_size)` logits for each root character position
+- Uses `BCEWithLogitsLoss` for training (no softmax applied to logits)
 
 ## Building the Docker Container
 
@@ -53,7 +65,7 @@ To run training/evaluation:
 docker run -v $(pwd)/data:/app/data -v $(pwd)/models:/app/models -v $(pwd)/results:/app/results arabic-root-predictor --retrain
 ```
 
-**Note:** Use volume mounts for `data/`, `models/`, and `results/` directories to persist data and outputs outside the container.
+<!--**Note:** Use volume mounts for `data/`, `models/`, and `results/` directories to persist data and outputs outside the container.-->
 
 ## Running it locally in Python
 
@@ -93,7 +105,7 @@ Force retraining from scratch:
 python main.py --retrain
 ```
 
-Rebuild dataset from CSV (must be done after edits to `MushafDataProvider.py`):
+Rebuild dataset from CSV (must be done after edits to `mushaf_data_provider.py`):
 
 ```bash
 python main.py --rebuild-data
@@ -134,11 +146,12 @@ python duplicates.py
 
 **Note:** This script uses the same split configuration as `main.py` (80%/10%/10%) and the same random seed (2024) to ensure consistent results.
 
-### Command-Line Options
+<!--### Command-Line Options
 
 - `--info`: Display comprehensive help information and exit (default behavior in Docker)
 - `--retrain`: Force retraining even if a saved model exists at `models/best_root_predictor.pth`
 - `--rebuild-data`: Force rebuilding the dataset from CSV even if `data/mushaf_roots_dataset.parquet` exists
+-->
 
 ## Configuration
 
@@ -152,13 +165,16 @@ These include the train/dev/test split, number of epochs, batch size, learning r
 
 ### Default Hyperparameters
 
-- **Train/Validation/Test Split**: 80%/10%/10%
+- **Train/Validation/Test Split**: 80%/10%/10% (stratified by root class)
 - **Batch Size**: 16
 - **Number of Epochs**: 100
 - **Learning Rate**: 0.0015
+- **Character Embedding Dimension**: 64
 - **Hidden Dimension**: 192
 - **Number of Layers**: 2
 - **Dropout**: 0.5
+- **Vocabulary Size**: ~41 (38 Arabic characters + 3 control tokens)
+- **Label Dimension**: `vocab_size × 3` (~123 for triliteral roots)
 
 ## Output
 
@@ -177,8 +193,10 @@ The model generates several outputs:
 The model uses the **Al-Mus'haf Corpus Arabic standard tagset**, filtered to:
 
 - 3-character (triliteral) roots only
-- Strong roots only
+- Excludes roots marked with "#" (weak roots are included)
 - Preprocessed and cached as `data/mushaf_roots_dataset.parquet`
+
+<!--**Note:** The dataset includes both strong and weak triliteral roots. Only roots explicitly marked with "#" in the corpus are excluded.-->
 
 ### Citation
 
