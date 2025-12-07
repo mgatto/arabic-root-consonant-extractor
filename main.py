@@ -138,6 +138,10 @@ if __name__ == "__main__":
     "The number of hidden neurons should be 2/3 the size of the input layer, plus the size of the output layer."
     """
 
+    # Calculate label_dim: one-hot encoding of 3-character root = vocab_size * 3
+    # vocab_size includes control tokens (<pad>, <unk>, space) plus unique Arabic characters
+    label_dim = vocab_size * 3
+
     # Initialize model with learned character embeddings
     model = RootsGeneratorModel(
         max_word_len=roots_dataset.max_len,  # maximum word length in dataset
@@ -145,9 +149,9 @@ if __name__ == "__main__":
         hidden_dim=192,  # determined by trial and error and is in the middle of the range of 128-256
         num_layers=2,
         output_chars=3,  # triliteral root, so 3 characters in the root
-        alphabet_size=vocab_size,  # 38 characters in this dataset + 3 control tokens
+        alphabet_size=vocab_size,  # vocab_size characters in this dataset (includes control tokens)
         dropout=0.5,
-        label_dim=114,  # one-hot encoded roots, so 114 = 38 * 3 characters
+        label_dim=label_dim,  # one-hot encoded roots: vocab_size * 3 characters
         padding_idx=roots_dataset.char_vectorizer.index_of("<pad>"),
     )
 

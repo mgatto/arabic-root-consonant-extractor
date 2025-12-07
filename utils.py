@@ -55,7 +55,7 @@ def predict_stem(
     Args:
         model: trained model
         word_vector: character indices as numpy array or torch tensor of shape (max_word_len,) or (batch_size, max_word_len)
-        labels: one-hot label tensor of shape (114,) or (batch_size, 114). If None, uses zeros.
+        labels: one-hot label tensor of shape (label_dim,) or (batch_size, label_dim). If None, uses zeros.
         device: device to run inference on
         idx_to_char: optional mapping from indices to characters
 
@@ -78,7 +78,8 @@ def predict_stem(
     # Handle labels - if None, create zero tensor (must be float32 for linear layers)
     if labels is None:
         batch_size = word_vector.shape[0]
-        labels = torch.zeros(batch_size, 114, device=device, dtype=torch.float32)
+        label_dim = model.label_dim
+        labels = torch.zeros(batch_size, label_dim, device=device, dtype=torch.float32)
     else:
         if isinstance(labels, np.ndarray):
             labels = torch.tensor(labels, dtype=torch.float32)
@@ -138,37 +139,38 @@ def train_model(
             words = words.to(device)
             target_labels = target_labels.to(device)
 
-            # Reshape labels to (batch_size, 114) for model input
+            # Reshape labels to (batch_size, label_dim) for model input
             batch_size = words.shape[0]
+            label_dim = model.label_dim
 
             if len(target_labels.shape) == 1:
-                # If labels are flattened, reshape to (batch_size, 114)
+                # If labels are flattened, reshape to (batch_size, label_dim)
                 labels = target_labels.view(batch_size, -1)
-                if labels.shape[1] != 114:
-                    # Pad or truncate to 114
-                    if labels.shape[1] < 114:
+                if labels.shape[1] != label_dim:
+                    # Pad or truncate to label_dim
+                    if labels.shape[1] < label_dim:
                         padding = torch.zeros(
                             batch_size,
-                            114 - labels.shape[1],
+                            label_dim - labels.shape[1],
                             device=labels.device,
                             dtype=labels.dtype,
                         )
                         labels = torch.cat([labels, padding], dim=1)
                     else:
-                        labels = labels[:, :114]
+                        labels = labels[:, :label_dim]
             else:
                 labels = target_labels.view(batch_size, -1)
-                if labels.shape[1] != 114:
-                    if labels.shape[1] < 114:
+                if labels.shape[1] != label_dim:
+                    if labels.shape[1] < label_dim:
                         padding = torch.zeros(
                             batch_size,
-                            114 - labels.shape[1],
+                            label_dim - labels.shape[1],
                             device=labels.device,
                             dtype=labels.dtype,
                         )
                         labels = torch.cat([labels, padding], dim=1)
                     else:
-                        labels = labels[:, :114]
+                        labels = labels[:, :label_dim]
 
             optimizer.zero_grad()
 
@@ -177,7 +179,7 @@ def train_model(
             # The model should learn to predict roots from words alone
             # Labels must be float32 for linear layers (MPS requirement)
             training_labels = torch.zeros(
-                batch_size, 114, device=device, dtype=torch.float32
+                batch_size, label_dim, device=device, dtype=torch.float32
             )
             outputs = model(words, training_labels)  # (batch_size, 3, alphabet_size)
 
@@ -235,39 +237,40 @@ def train_model(
                 words = words.to(device)
                 target_labels = target_labels.to(device)
 
-                # Reshape labels to (batch_size, 114) for model input
+                # Reshape labels to (batch_size, label_dim) for model input
                 batch_size = words.shape[0]
+                label_dim = model.label_dim
                 if len(target_labels.shape) == 1:
                     labels = target_labels.view(batch_size, -1)
-                    if labels.shape[1] != 114:
-                        if labels.shape[1] < 114:
+                    if labels.shape[1] != label_dim:
+                        if labels.shape[1] < label_dim:
                             padding = torch.zeros(
                                 batch_size,
-                                114 - labels.shape[1],
+                                label_dim - labels.shape[1],
                                 device=labels.device,
                                 dtype=labels.dtype,
                             )
                             labels = torch.cat([labels, padding], dim=1)
                         else:
-                            labels = labels[:, :114]
+                            labels = labels[:, :label_dim]
                 else:
                     labels = target_labels.view(batch_size, -1)
-                    if labels.shape[1] != 114:
-                        if labels.shape[1] < 114:
+                    if labels.shape[1] != label_dim:
+                        if labels.shape[1] < label_dim:
                             padding = torch.zeros(
                                 batch_size,
-                                114 - labels.shape[1],
+                                label_dim - labels.shape[1],
                                 device=labels.device,
                                 dtype=labels.dtype,
                             )
                             labels = torch.cat([labels, padding], dim=1)
                         else:
-                            labels = labels[:, :114]
+                            labels = labels[:, :label_dim]
 
                 # Forward pass - use ZEROS for labels during validation (matches inference)
                 # Labels must be float32 for linear layers (MPS requirement)
                 validation_labels = torch.zeros(
-                    batch_size, 114, device=device, dtype=torch.float32
+                    batch_size, label_dim, device=device, dtype=torch.float32
                 )
                 outputs = model(words, validation_labels)
 

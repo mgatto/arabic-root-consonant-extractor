@@ -33,9 +33,9 @@ class RootsGeneratorModel(nn.Module):
             hidden_dim: Hidden dimension of RNN.
             num_layers: Number of RNN layers.
             output_chars: Number of output characters (3 for stem).
-            alphabet_size: Size of character vocabulary.
+            alphabet_size: Size of character vocabulary (includes control tokens).
             dropout: Dropout probability.
-            label_dim: Dimension of one-hot label vector (114).
+            label_dim: Dimension of one-hot label vector (alphabet_size * 3 for triliteral roots).
             padding_idx: Index of the <pad> token in the vocabulary.
         """
         super().__init__()
@@ -57,7 +57,7 @@ class RootsGeneratorModel(nn.Module):
         )
 
         # Project label embeddings to match character embedding dimension
-        # Labels are one-hot (114 dim), we'll project to char_dim for concatenation
+        # Labels are one-hot (label_dim = alphabet_size * 3), we'll project to char_dim for concatenation
         self.label_projection = nn.Linear(label_dim, char_dim)
 
         self.rnn = nn.LSTM(
@@ -81,7 +81,7 @@ class RootsGeneratorModel(nn.Module):
 
         Args:
             x: Input word character indices of shape (batch_size, max_word_len).
-            labels: One-hot label tensor of shape (batch_size, 114).
+            labels: One-hot label tensor of shape (batch_size, label_dim).
 
         Returns:
             Output tensor of shape (batch_size, 3, alphabet_size) containing logits
@@ -94,7 +94,7 @@ class RootsGeneratorModel(nn.Module):
         char_embeddings = self.char_embedding(x)  # (batch_size, seq_len, char_dim)
 
         # Project labels to character embedding dimension
-        # labels shape: (batch_size, 114) -> (batch_size, char_dim)
+        # labels shape: (batch_size, label_dim) -> (batch_size, char_dim)
         label_proj = self.label_projection(labels)  # (batch_size, char_dim)
 
         # Expand label projection to match sequence length
