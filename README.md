@@ -117,6 +117,11 @@ Combine options:
 python main.py --retrain --rebuild-data
 ```
 
+Note: many consoles do not properly handle right-to-left (RTL) text. Those which do sometimes
+will not join the Arabic letters and instead present them in their solitary, unconnected forms. 
+This is due to the display engine in some console applications. Although it looks rather disjointed,
+the Arabic characters are correct.
+
 ### Utility Scripts
 
 #### `duplicates.py` - Dataset Split Analysis
