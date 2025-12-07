@@ -66,9 +66,9 @@ def predict_stem(
     model = model.to(device)
 
     if isinstance(word_vector, np.ndarray):
-        word_vector = torch.LongTensor(word_vector)
+        word_vector = torch.tensor(word_vector, dtype=torch.long)
     elif not isinstance(word_vector, torch.Tensor):
-        word_vector = torch.LongTensor(word_vector)
+        word_vector = torch.tensor(word_vector, dtype=torch.long)
 
     if len(word_vector.shape) == 1:
         word_vector = word_vector.unsqueeze(0)  # Add batch dimension
@@ -77,17 +77,17 @@ def predict_stem(
 
     # Handle labels - if None, create zero tensor (must be float32 for linear layers)
     if labels is None:
-        batch_size = word_vector.size(0)
+        batch_size = word_vector.shape[0]
         labels = torch.zeros(batch_size, 114, device=device, dtype=torch.float32)
     else:
         if isinstance(labels, np.ndarray):
-            labels = torch.FloatTensor(labels)
+            labels = torch.tensor(labels, dtype=torch.float32)
         if len(labels.shape) == 1:
             labels = labels.unsqueeze(0)  # Add batch dimension
 
         labels = labels.to(device)
 
-    with torch.no_grad():
+    with torch.inference_mode():
         output = model(word_vector, labels)  # (1, 3, alphabet_size)
 
         # Get predicted characters
@@ -107,8 +107,8 @@ def train_model(
     val_loader: torch.utils.data.DataLoader,
     num_epochs: int = 100,
     learning_rate: float = 0.001,
-    device: torch.device = "cpu",
-) -> tuple[list[float], list[float]] | None:
+    device: str | torch.device = "cpu",
+) -> tuple[list[float], list[float]]:
     """
     Training function for the stem predictor model.
     Handles one-hot encoded labels from MushafDataset.
@@ -139,7 +139,8 @@ def train_model(
             target_labels = target_labels.to(device)
 
             # Reshape labels to (batch_size, 114) for model input
-            batch_size = words.size(0)
+            batch_size = words.shape[0]
+
             if len(target_labels.shape) == 1:
                 # If labels are flattened, reshape to (batch_size, 114)
                 labels = target_labels.view(batch_size, -1)
@@ -174,7 +175,6 @@ def train_model(
             # Forward pass - use ZEROS for labels during training (not ground truth)
             # This matches inference time and prevents distribution shift
             # The model should learn to predict roots from words alone
-            batch_size = words.size(0)
             # Labels must be float32 for linear layers (MPS requirement)
             training_labels = torch.zeros(
                 batch_size, 114, device=device, dtype=torch.float32
@@ -230,13 +230,13 @@ def train_model(
         model.eval()
         val_loss = 0.0
 
-        with torch.no_grad():
+        with torch.inference_mode():
             for words, target_labels in val_loader:
                 words = words.to(device)
                 target_labels = target_labels.to(device)
 
                 # Reshape labels to (batch_size, 114) for model input
-                batch_size = words.size(0)
+                batch_size = words.shape[0]
                 if len(target_labels.shape) == 1:
                     labels = target_labels.view(batch_size, -1)
                     if labels.shape[1] != 114:

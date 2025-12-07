@@ -17,12 +17,13 @@ class ArabicCharVectorizer(BaseEstimator, TransformerMixin):
 
         # pad=0 and unk=1, very good.
         # space is an alias for control token <eos> or </s>
+        #! Do not add any more here else it will break the model's assumptions of 38 char dimensions.
         self._control_tokens: List[str] = ["<pad>", "<unk>", " "]
 
-    def __repr__(self) -> str:
+    def __repr__(self):
         return f"ArabicCharVectorizer(vocabulary_len={len(self.vocabulary_)})"
 
-    def __str__(self) -> str:
+    def __str__(self):
         return f"ArabicCharVectorizer(vocabulary_len={len(self.vocabulary_)})"
 
     def index_of(self, char: str) -> Optional[int]:

@@ -229,7 +229,7 @@ if __name__ == "__main__":
     shuffled_test_indices = list(test_set.indices)
     random.shuffle(shuffled_test_indices)
 
-    with torch.no_grad():
+    with torch.inference_mode():
         for original_idx in shuffled_test_indices:
             # Find the position of original_idx in test_set.indices to get the word vector
             position_in_test_set = test_set.indices.index(original_idx)
