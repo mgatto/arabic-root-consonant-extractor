@@ -14,27 +14,31 @@ class RootsGeneratorModel(nn.Module):
 
     def __init__(
         self,
-        max_word_len=8,
-        char_dim=38,
-        hidden_dim=128,
-        num_layers=2,
-        output_chars=3,
-        alphabet_size=38,
-        dropout=0.5,
-        label_dim=114,
-    ):
+        max_word_len: int = 8,
+        char_dim: int = 64,
+        hidden_dim: int = 128,
+        num_layers: int = 2,
+        output_chars: int = 3,
+        alphabet_size: int = 41,  # 38 + 3 control tokens
+        dropout: float = 0.5,
+        label_dim: int = 114,
+        padding_idx: int = 0,
+    ) -> None:
         """
+        Initialize the RootsGeneratorModel.
+
         Args:
-            max_word_len: maximum word length in the dataset
-            char_dim: embedding dimension per character (38)
-            hidden_dim: hidden dimension of RNN
-            num_layers: number of RNN layers
-            output_chars: number of output characters (3 for stem)
-            alphabet_size: size of character vocabulary
-            dropout: dropout probability
-            label_dim: dimension of one-hot label vector (114)
+            max_word_len: Maximum word length in the dataset.
+            char_dim: Embedding dimension per character (64 is optimal for character-level models).
+            hidden_dim: Hidden dimension of RNN.
+            num_layers: Number of RNN layers.
+            output_chars: Number of output characters (3 for stem).
+            alphabet_size: Size of character vocabulary.
+            dropout: Dropout probability.
+            label_dim: Dimension of one-hot label vector (114).
+            padding_idx: Index of the <pad> token in the vocabulary.
         """
-        super(RootsGeneratorModel, self).__init__()
+        super().__init__()
 
         self.max_word_len = max_word_len
         self.label_dim = label_dim
@@ -49,7 +53,7 @@ class RootsGeneratorModel(nn.Module):
         self.char_embedding = nn.Embedding(
             num_embeddings=alphabet_size,
             embedding_dim=char_dim,
-            padding_idx=0,  # Assuming <pad> is index 0
+            padding_idx=padding_idx,
         )
 
         # Project label embeddings to match character embedding dimension
@@ -62,37 +66,28 @@ class RootsGeneratorModel(nn.Module):
             hidden_size=hidden_dim,
             num_layers=num_layers,
             batch_first=True,
-            dropout=dropout if num_layers > 1 else 0,
+            dropout=dropout if num_layers > 1 else 0.0,
             bidirectional=True,
         )
-
-        """self.rnn = nn.GRU(
-            input_size=char_dim,
-            hidden_size=hidden_dim,
-            num_layers=num_layers,
-            batch_first=True,
-            dropout=dropout if num_layers > 1 else 0,
-            bidirectional=False,
-        )"""
 
         # Output layers: predict 3 characters
         # Bidirectional LSTM outputs 2 * hidden_dim (forward + backward concatenated)
         self.output_projection = nn.Linear(2 * hidden_dim, alphabet_size * output_chars)
         self.dropout = nn.Dropout(dropout)
 
-    def forward(self, x, labels):
+    def forward(self, x: torch.Tensor, labels: torch.Tensor) -> torch.Tensor:
         """
         Forward pass.
 
         Args:
-            x: input word character indices of shape (batch_size, max_word_len)
-            labels: one-hot label tensor of shape (batch_size, 114)
+            x: Input word character indices of shape (batch_size, max_word_len).
+            labels: One-hot label tensor of shape (batch_size, 114).
 
         Returns:
-            output: tensor of shape (batch_size, 3, alphabet_size)
+            Output tensor of shape (batch_size, 3, alphabet_size) containing logits
+            for each of the 3 root characters.
         """
-        batch_size = x.size(0)
-        seq_len = x.size(1)  # max_word_len
+        batch_size, seq_len = x.shape
 
         # Convert character indices to embeddings
         # x shape: (batch_size, max_word_len) -> (batch_size, max_word_len, char_dim)
