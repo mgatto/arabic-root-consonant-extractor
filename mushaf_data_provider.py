@@ -10,7 +10,7 @@ console = Console()
 class MushafDataProvider:
     """Data provider for al-Mus'haf dataset."""
 
-    # ‘snappy’, ‘gzip’, ‘brotli’, ‘lz4’, ‘zstd’
+    # 'snappy', 'gzip', 'brotli', 'lz4', 'zstd'
     # lzo is not supported in the C++ implementation of PyArrow...
     compression_type = "snappy"  # pyarrow's default for writing files
 

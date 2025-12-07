@@ -4,7 +4,7 @@ from icu import Collator, Locale
 from torch.utils.data import Dataset
 from torchtyping import TensorType
 
-from ArabicCharVectorizer import ArabicCharVectorizer
+from arabic_char_vectorizer import ArabicCharVectorizer
 
 
 class MushafDataset(Dataset):

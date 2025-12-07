@@ -13,7 +13,7 @@ from rich.panel import Panel
 from rich.table import Table
 from torch.utils.data import random_split
 
-from MushafDataset import MushafDataset
+from mushaf_dataset import MushafDataset
 from utils import setup_device
 
 console = Console()

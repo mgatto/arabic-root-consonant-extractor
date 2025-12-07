@@ -11,9 +11,9 @@ from rich.table import Table
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score
 from torch.utils.data import DataLoader, random_split
 
-from MushafDataProvider import MushafDataProvider
-from MushafDataset import MushafDataset
-from RootsGeneratorModel import RootsGeneratorModel
+from mushaf_data_provider import MushafDataProvider
+from mushaf_dataset import MushafDataset
+from roots_generator_model import RootsGeneratorModel
 from utils import (
     predict_stem,
     print_info,
