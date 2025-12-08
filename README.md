@@ -22,18 +22,21 @@ This modest experiment initially considered only non-weak triliterals for simpli
 The model uses a bidirectional LSTM with the following architecture:
 
 **Input Processing:**
+
 - **Character embeddings**: Learned embeddings with 64 dimensions per character
 - **Character vocabulary**: ~38 Arabic characters + 3 control tokens (`<pad>`, `<unk>`, space) = ~41 total vocabulary size (space is used as an end of word marker)
 - **Label encoding**: One-hot encoded root labels with dimension `vocab_size × 3` (for 3-character triliteral roots)
 - **Label projection**: Linear layer that projects one-hot label vectors (vocab_size × 3) to match character embedding dimension (64)
 
 **LSTM Architecture:**
+
 - **Input concatenation**: Character embeddings (64 dim) + label projection (64 dim) = 128 dimensions per timestep
 - **Bidirectional LSTM**: 2 layers, 192 hidden dimensions per direction
 - **Dropout regularization**: 0.5
 - **Output**: Concatenated forward and backward hidden states (2 × 192 = 384 dimensions)
 
 **Output Layer:**
+
 - Projects final hidden state to predict 3 characters
 - Output shape: `(batch_size, 3, vocab_size)` logits for each root character position
 - Uses `BCEWithLogitsLoss` for training (no softmax applied to logits)
@@ -76,6 +79,8 @@ docker run -it arabic-root-predictor --retrain
 ```
 
 (mounting is optional: `-v $(pwd)/data:/app/data -v $(pwd)/models:/app/models -v $(pwd)/results:/app/results`)
+
+NOTE: Neither the saved model file nor the serialized vocabulary files are included in the Docker image. By default, if these files are missing, the script will automatically rebuild the vocabulary and retrain the model.
 
 <!--**Note:** Use volume mounts for `data/`, `models/`, and `results/` directories to persist data and outputs outside the container.-->
 
@@ -140,18 +145,17 @@ Combine options:
 python main.py --retrain --rebuild-data
 ```
 
-Note: many consoles do not properly handle right-to-left (RTL) text. Those which do sometimes
-will not join the Arabic letters and instead present them in their solitary, unconnected forms. 
-This is due to the display engine in some console applications. Although it looks rather disjointed,
+Note: many consoles do not properly handle right-to-left (RTL) text. Those which do sometimes will not join the Arabic letters and instead present them in their solitary, unconnected forms. This is due to the display engine in some console applications. Although it looks rather disjointed,
 the Arabic characters are correct.
 
 ### Utility Scripts
 
 #### `duplicates.py` - Dataset Split Analysis
 
-The `duplicates.py` script analyzes the train/validation/test splits to identify duplicate words across sets. This is useful for detecting potential data leakage issues where the same word appears in multiple splits. This could occur if the filtering for duplicates uses the diacriticized form instead of the cleaned, normalized form without diacritics (<i>tashkeel</i>).
+The `duplicates.py` script analyzes the train/validation/test splits to identify duplicate words across sets. This is useful for detecting potential data leakage issues where the same word appears in multiple splits. This could occur if the filtering for duplicates uses the diacriticized form instead of the cleaned, normalized form without diacritics (*tashkeel*).
 
 **Purpose:**
+
 - Identifies words that appear in multiple dataset splits (train/val, train/test, val/test, or all three)
 - Helps ensure proper data separation for model evaluation
 - Provides detailed statistics about word distribution across splits
@@ -163,6 +167,7 @@ python duplicates.py
 ```
 
 **What it does:**
+
 1. Loads the dataset from `data/mushaf_roots_dataset.parquet`
 2. Creates the same train/validation/test splits as `main.py` (using the same random seed for reproducibility)
 3. Analyzes the `normalized` column to find duplicate words across splits
@@ -190,6 +195,55 @@ if __name__ == "__main__":
 ```
 
 These include the train/dev/test split, number of epochs, batch size, learning rate, and model architecture parameters. Future versions may accept a configuration file.
+
+## Project Structure
+
+The project is organized as follows:
+
+```text
+.
+├── main.py                          # Main entry point for training and evaluation
+├── roots_generator_model.py         # Neural network model definition (bidirectional LSTM)
+├── mushaf_dataset.py                # PyTorch Dataset class for the Arabic corpus
+├── mushaf_data_provider.py          # Data loading and preprocessing from CSV
+├── arabic_char_vectorizer.py       # Character-level vectorization for Arabic text
+├── arabic_embedding_vectorizer.py   # Character embedding vectorizer (alternative approach)
+├── utils.py                         # Utility functions (training, evaluation, plotting)
+├── duplicates.py                    # Script to analyze dataset splits for duplicates
+├── environment.yml                   # Conda/mamba environment specification
+├── requirements.txt                  # Pip requirements (for pip-only installations)
+├── Dockerfile                       # Docker container configuration
+├── CHANGELOG                        # Git commit history (from parallel "scratch" repo)
+├── README.md                        # This file
+│
+├── data/                            # Dataset files
+│   ├── Al-Mus'haf_Corpus_Arabic_standard_tagset.csv  # Source CSV dataset
+│   ├── Al-Mus'haf_Corpus_Universal_tagset.xml        # Alternative XML format
+│   ├── AlMushafcorpus.zip                            # Compressed source data
+│   └── mushaf_roots_dataset.parquet                  # Preprocessed and cached dataset
+│
+├── models/                          # Trained model checkpoints
+│   └── best_root_predictor.pth      # Saved model weights (created during training)
+│
+└── results/                         # Training outputs and visualizations
+    ├── training_losses*.png         # Training/validation loss plots
+    ├── training_graph*.png           # Additional training visualizations
+    └── run_*.txt                    # Training run logs
+```
+
+### Key Files
+
+- **`main.py`**: Orchestrates data loading, model training, and evaluation. Handles command-line arguments and coordinates the training pipeline.
+- **`roots_generator_model.py`**: Defines the `RootsGeneratorModel` class - a bidirectional LSTM architecture for predicting Arabic triliteral roots.
+- **`mushaf_dataset.py`**: Implements the PyTorch `Dataset` interface for the Arabic corpus, handling character vectorization and label encoding.
+- **`mushaf_data_provider.py`**: Loads and preprocesses the raw CSV data, filtering by root type and radical count, and saves to parquet format.
+- **`arabic_char_vectorizer.py`**: Character-level vectorizer that converts Arabic text to integer indices with support for one-hot encoding.
+- **`utils.py`**: Contains training loop, evaluation metrics, device setup, and visualization utilities.
+- **`duplicates.py`**: Utility script to check for data leakage across train/validation/test splits.
+
+### Additional Files
+
+The `/notebooks` directory contains an Jupyter notebook for exploratory data analysis. It is large, and rather messy. YMMV.
 
 ### Default Hyperparameters
 
@@ -227,7 +281,6 @@ The model uses the **Al-Mus'haf Corpus Arabic standard tagset**, filtered to:
 <!--**Note:** The dataset includes both strong and weak triliteral roots. Only roots explicitly marked with "#" in the corpus are excluded.-->
 
 ### Citation
-
 
 > 1. Imad Zeroual and Abdelhak Lakhouaja, "A new Quranic Corpus rich in morphosyntactical information", International Journal of Speech Technology (IJST), 2016, (DOI) 10.1007/s10772-016-9335-7.
 
