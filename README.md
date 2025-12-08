@@ -64,14 +64,18 @@ docker run -it arabic-root-predictor
 To run evaluation on the test dataset:
 
 ```bash
-docker run -it -v $(pwd)/data:/app/data -v $(pwd)/models:/app/models -v $(pwd)/results:/app/results arabic-root-predictor --roots
+docker run -it arabic-root-predictor --roots
 ```
+
+(mounting is optional: `-v $(pwd)/data:/app/data -v $(pwd)/models:/app/models -v $(pwd)/results:/app/results`)
 
 To run training/evaluation:
 
 ```bash
-docker run -it -v $(pwd)/data:/app/data -v $(pwd)/models:/app/models -v $(pwd)/results:/app/results arabic-root-predictor --retrain
+docker run -it arabic-root-predictor --retrain
 ```
+
+(mounting is optional: `-v $(pwd)/data:/app/data -v $(pwd)/models:/app/models -v $(pwd)/results:/app/results`)
 
 <!--**Note:** Use volume mounts for `data/`, `models/`, and `results/` directories to persist data and outputs outside the container.-->
 
@@ -90,7 +94,12 @@ docker run -it -v $(pwd)/data:/app/data -v $(pwd)/models:/app/models -v $(pwd)/r
 
    ```bash
    pip install -r requirements.txt
-   pip install torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu124
+   ```
+
+   If you want CUDA support on a machine actually having CUDA, then also run:
+
+   ```bash
+   pip install torch==2.9.0 torchvision==0.24.0 torchaudio==2.9.0 --index-url https://download.pytorch.org/whl/cu126
    ```
 
 ### Basic Usage
