@@ -59,6 +59,12 @@ By default, the container shows help information:
 docker run arabic-root-predictor
 ```
 
+To run evaluation on the test dataset:
+
+```bash
+docker run -v $(pwd)/data:/app/data -v $(pwd)/models:/app/models -v $(pwd)/results:/app/results arabic-root-predictor --roots
+```
+
 To run training/evaluation:
 
 ```bash
@@ -93,7 +99,13 @@ Show help information:
 python main.py --info
 ```
 
-Run evaluation (loads saved model if available):
+Run evaluation on the test dataset (loads saved model if available):
+
+```bash
+python main.py --roots
+```
+
+Or simply (default behavior):
 
 ```bash
 python main.py

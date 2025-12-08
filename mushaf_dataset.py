@@ -94,8 +94,10 @@ class MushafDataset(Dataset):
         sample: TensorType[torch.long] = torch.tensor(char_indices, dtype=torch.long)
 
         # Label: one-hot encoded root
+        # Root is stored as a list, so join it to a string before transforming
+        root_str = "".join(current_row["root"])
         label: TensorType[torch.float32] = torch.tensor(
-            self._char_vectorizer.transform(current_row["root"], one_hot=True),
+            self._char_vectorizer.transform(root_str, one_hot=True),
             dtype=torch.float32,
         )
         # it doesn't like torch.long AKA int64 (on MPS device)?

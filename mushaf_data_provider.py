@@ -105,7 +105,7 @@ class MushafDataProvider:
                 )
 
                 # Don't bother with rows with empty cells
-                self.df.dropna()
+                self.df.dropna(inplace=True)
 
                 # re-encode as UTF-8
                 for col in self.df.columns:

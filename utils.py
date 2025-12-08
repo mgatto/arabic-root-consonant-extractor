@@ -589,7 +589,7 @@ def print_info() -> None:
     console.print(info_table)
     console.print()
 
-    console.print("[yellow]To run the model training/evaluation, use:[/yellow]")
+    console.print("[yellow]To run the model evaluation, use:[/yellow]")
     console.print("[green]  python main.py[/green]")
     console.print()
     console.print("[yellow]Or with options:[/yellow]")
