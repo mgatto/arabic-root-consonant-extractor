@@ -5,6 +5,8 @@ A deep learning model for predicting Arabic triliteral roots from words using a 
 
 This modest experiment initially considered only non-weak triliterals for simplicity at an earlier stage. Subsequent expansions also processed triliteral root with geminated final literals which reduced F1 by only 1%. Encouraged by these results, the final stage then allowed weak triliterals through the dataset filter with an expected decline in F1, but with still impressive early results.
 
+**Note:** The `CHANGELOG` file contains git commits from a parallel repository called "scratch".
+
 ## Features
 
 - **Character-level bidirectional LSTM** with learned character embeddings
