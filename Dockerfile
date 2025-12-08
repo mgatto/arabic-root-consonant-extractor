@@ -30,20 +30,19 @@ WORKDIR /app
 
 # Copy dependency files first (changes infrequently, enables better layer caching)
 COPY --chown=$MAMBA_USER:$MAMBA_USER environment.yml .
-RUN micromamba env create -f environment.yml && \
-    micromamba clean -afy
+RUN micromamba env create -f environment.yml && micromamba clean -afy
 
-# Install PyTorch with CUDA 12.4 support via pip (after environment creation)
-# PyTorch 2.8.0 with CUDA 12.4 support
+# Install PyTorch with CUDA 12.6 support via pip (after environment creation)
+# PyTorch 2.8.0 with CUDA 12.6 support
 RUN micromamba run -n roots-predictor pip install --no-cache-dir \
-    torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 \
-    --index-url https://download.pytorch.org/whl/cu124
+    torch==2.9.0 torchvision==0.24.0 torchaudio==2.9.0 \
+    --index-url https://download.pytorch.org/whl/cu126
 
 # Copy data directory (changes infrequently, but large - consider volume mount for production)
 COPY --chown=$MAMBA_USER:$MAMBA_USER data/ /app/data/
 
 # Copy documentation (changes infrequently)
-COPY --chown=$MAMBA_USER:$MAMBA_USER README.mkd /app/
+COPY --chown=$MAMBA_USER:$MAMBA_USER README.md /app/
 
 # Copy source code last (changes most frequently - this layer will be rebuilt often)
 COPY --chown=$MAMBA_USER:$MAMBA_USER *.py /app/

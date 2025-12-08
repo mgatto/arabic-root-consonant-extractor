@@ -4,6 +4,8 @@ pandas==2.2.3
 PyICU==2.14
 rich==13.7.0
 scikit-learn==1.6.1
-torch==2.8.0
+torch==2.9.0
+torchvision==0.24.0
+torchaudio==2.9.0
 torchtyping==0.1.5
 pyarrow==18.0.0
