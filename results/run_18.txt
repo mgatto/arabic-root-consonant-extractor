@@ -1,0 +1,177 @@
+#18 - I found 9% of words were duplicates because I used pattern" column as part of the tuple to weed out duplicate; But, subjunctive verbs have a different patterns than otherwise -a instead of -u which, bro...Still very good results though!
+
+Using device = mps:0
+--rebuild-data flag specified. Rebuilding dataset from CSV...
+
+Dataset rebuilt and saved to parquet file.
+
+train samples = 4085, validation samples = 511, test samples = 510
+
+
+--retrain flag specified. Ignoring saved model at models/best_root_predictor.pth and training from scratch...
+
+Epoch [10/100], Train Loss: 0.0095, Val Loss: 0.0075
+Epoch [20/100], Train Loss: 0.0027, Val Loss: 0.0039
+Epoch [30/100], Train Loss: 0.0014, Val Loss: 0.0041
+
+Early stopping triggered after 39 epochs. No improvement in validation loss for 10 epochs.
+Best validation loss: 0.003509
+
+============================================================
+MODEL METADATA
+============================================================
+
+Model Architecture:
+  Max word length: 8
+  Character embedding dimension: 38
+  Hidden dimension: 192
+  Number of layers: 2
+  Output characters: 3
+  Alphabet size: 38
+  Label dimension: 114
+  Dropout: 0.5
+
+Model Parameters:
+  Total parameters: 1,352,232
+  Trainable parameters: 1,352,232
+
+Dataset Information:
+  Vocabulary size: 38
+  Training samples: 4,085
+  Validation samples: 511
+  Test samples: 510
+  Batch size: 16
+
+Training Configuration:
+  Number of epochs: 100
+  Learning rate: 0.0015
+  Device: mps
+
+Training Results:
+  Final training loss: 0.000600
+  Final validation loss: 0.004142
+  Best validation loss: 0.003509
+  Best epoch: 29
+
+============================================================
+
+
+============================================================
+TESTING MODEL ON TEST SET
+============================================================
+
+Test Set Evaluation Results:
+  Total test samples: 510
+
+Root-level Metrics:
+  Exact Match Accuracy: 0.9627 (491/510)
+
+Character-level Metrics:
+  Accuracy: 0.9830
+  F1 Score (weighted): 0.9830
+  Precision (weighted): 0.9834
+  Recall (weighted): 0.9830
+
+Sample Predictions (first 100):
+  ✓ Word: نذرا            | Actual: نذر | Predicted: نذر
+  ✓ Word: نتبع            | Actual: تبع | Predicted: تبع
+  ✓ Word: رتل             | Actual: رتل | Predicted: رتل
+  ✓ Word: يقتتلان          | Actual: قتل | Predicted: قتل
+  ✓ Word: خفف             | Actual: خفف | Predicted: خفف
+  ✓ Word: اتخذنا          | Actual: تخذ | Predicted: تخذ
+  ✓ Word: كرهتم           | Actual: كره | Predicted: كره
+  ✓ Word: يضلوا           | Actual: ضلل | Predicted: ضلل
+  ✓ Word: سبقوا           | Actual: سبق | Predicted: سبق
+  ✓ Word: امنن            | Actual: منن | Predicted: منن
+  ✓ Word: إلحاد           | Actual: لحد | Predicted: لحد
+  ✓ Word: عارض            | Actual: عرض | Predicted: عرض
+  ✓ Word: فتحوا           | Actual: فتح | Predicted: فتح
+  ✓ Word: عجاف            | Actual: عجف | Predicted: عجف
+  ✓ Word: غافلون          | Actual: غفل | Predicted: غفل
+  ✓ Word: أركسوا          | Actual: ركس | Predicted: ركس
+  ✓ Word: رحيق            | Actual: رحق | Predicted: رحق
+  ✓ Word: يقتلن           | Actual: قتل | Predicted: قتل
+  ✓ Word: اشتعل           | Actual: شعل | Predicted: شعل
+  ✓ Word: سمعا            | Actual: سمع | Predicted: سمع
+  ✓ Word: غل              | Actual: غلل | Predicted: غلل
+  ✓ Word: يتلطف           | Actual: لطف | Predicted: لطف
+  ✓ Word: أحرص            | Actual: حرص | Predicted: حرص
+  ✓ Word: أحللنا          | Actual: حلل | Predicted: حلل
+  ✓ Word: تجتنبوا         | Actual: جنب | Predicted: جنب
+  ✓ Word: رطبا            | Actual: رطب | Predicted: رطب
+  ✓ Word: اتخذت           | Actual: تخذ | Predicted: تخذ
+  ✓ Word: تسبحوا          | Actual: سبح | Predicted: سبح
+  ✓ Word: كظيم            | Actual: كظم | Predicted: كظم
+  ✓ Word: تساقط           | Actual: سقط | Predicted: سقط
+  ✓ Word: فشلتم           | Actual: فشل | Predicted: فشل
+  ✗ Word: ستين            | Actual: ستت | Predicted: ستن
+  ✓ Word: تفلحوا          | Actual: فلح | Predicted: فلح
+  ✓ Word: أتموا           | Actual: تمم | Predicted: تمم
+  ✓ Word: حاشرين          | Actual: حشر | Predicted: حشر
+  ✓ Word: رحما            | Actual: رحم | Predicted: رحم
+  ✓ Word: نعجز            | Actual: عجز | Predicted: عجز
+  ✓ Word: شعائر           | Actual: شعر | Predicted: شعر
+  ✓ Word: زعيم            | Actual: زعم | Predicted: زعم
+  ✓ Word: تصعر            | Actual: صعر | Predicted: صعر
+  ✓ Word: أرذل            | Actual: رذل | Predicted: رذل
+  ✓ Word: فعل             | Actual: فعل | Predicted: فعل
+  ✓ Word: عشر             | Actual: عشر | Predicted: عشر
+  ✓ Word: غافلا            | Actual: غفل | Predicted: غفل
+  ✓ Word: نخلة            | Actual: نخل | Predicted: نخل
+  ✓ Word: بازغة           | Actual: بزغ | Predicted: بزغ
+  ✓ Word: صراطا           | Actual: صرط | Predicted: صرط
+  ✓ Word: منذرون          | Actual: نذر | Predicted: نذر
+  ✓ Word: مخلفين          | Actual: خلف | Predicted: خلف
+  ✓ Word: أمددنا          | Actual: مدد | Predicted: مدد
+  ✓ Word: ذبح             | Actual: ذبح | Predicted: ذبح
+  ✓ Word: صدقوا           | Actual: صدق | Predicted: صدق
+  ✓ Word: أفصح            | Actual: فصح | Predicted: فصح
+  ✓ Word: مسنا            | Actual: مسن | Predicted: مسن
+  ✓ Word: أضطر            | Actual: ضرر | Predicted: ضرر
+  ✓ Word: أجسام           | Actual: جسم | Predicted: جسم
+  ✗ Word: نطبع            | Actual: طبع | Predicted: ططع
+  ✓ Word: مقعد            | Actual: قعد | Predicted: قعد
+  ✓ Word: بشر             | Actual: بشر | Predicted: بشر
+  ✓ Word: تخلق            | Actual: خلق | Predicted: خلق
+  ✓ Word: أصلبن           | Actual: صلب | Predicted: صلب
+  ✓ Word: عجبا            | Actual: عجب | Predicted: عجب
+  ✓ Word: مهاجرا          | Actual: هجر | Predicted: هجر
+  ✓ Word: عبادة           | Actual: عبد | Predicted: عبد
+  ✓ Word: ملائكة           | Actual: ملك | Predicted: ملك
+  ✓ Word: يتفقهوا         | Actual: فقه | Predicted: فقه
+  ✓ Word: غاسق            | Actual: غسق | Predicted: غسق
+  ✓ Word: حمالة           | Actual: حمل | Predicted: حمل
+  ✓ Word: صديقة           | Actual: صدق | Predicted: صدق
+  ✓ Word: مصبحين          | Actual: صبح | Predicted: صبح
+  ✓ Word: يسحبون          | Actual: سحب | Predicted: سحب
+  ✓ Word: ذبابا           | Actual: ذبب | Predicted: ذبب
+  ✓ Word: يكفل            | Actual: كفل | Predicted: كفل
+  ✓ Word: أصم             | Actual: صمم | Predicted: صمم
+  ✓ Word: أمسكتم          | Actual: مسك | Predicted: مسك
+  ✓ Word: قمرا            | Actual: قمر | Predicted: قمر
+  ✓ Word: مبعوثين         | Actual: بعث | Predicted: بعث
+  ✓ Word: انصب            | Actual: نصب | Predicted: نصب
+  ✓ Word: ينطقون          | Actual: نطق | Predicted: نطق
+  ✓ Word: أغلبن           | Actual: غلب | Predicted: غلب
+  ✓ Word: يلبس            | Actual: لبس | Predicted: لبس
+  ✓ Word: رقيبا           | Actual: رقب | Predicted: رقب
+  ✓ Word: نمل             | Actual: نمل | Predicted: نمل
+  ✓ Word: مرتقبون         | Actual: رقب | Predicted: رقب
+  ✓ Word: تحرير           | Actual: حرر | Predicted: حرر
+  ✓ Word: اسكن            | Actual: سكن | Predicted: سكن
+  ✓ Word: أبرموا          | Actual: برم | Predicted: برم
+  ✓ Word: يتبدل           | Actual: بدل | Predicted: بدل
+  ✓ Word: فتح             | Actual: فتح | Predicted: فتح
+  ✓ Word: خروج            | Actual: خرج | Predicted: خرج
+  ✓ Word: مبثوثة          | Actual: بثث | Predicted: بثث
+  ✓ Word: تقاتلوا         | Actual: قتل | Predicted: قتل
+  ✓ Word: فتقنا           | Actual: فتق | Predicted: فتق
+  ✓ Word: تضروا           | Actual: ضرر | Predicted: ضرر
+  ✓ Word: قصورا           | Actual: قصر | Predicted: قصر
+  ✓ Word: بارزة           | Actual: برز | Predicted: برز
+  ✓ Word: قدير            | Actual: قدر | Predicted: قدر
+  ✓ Word: قانطين          | Actual: قنط | Predicted: قنط
+  ✓ Word: أعتزل           | Actual: عزل | Predicted: عزل
+  ✓ Word: فقر             | Actual: فقر | Predicted: فقر
+
+============================================================

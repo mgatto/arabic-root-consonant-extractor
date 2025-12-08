@@ -1,0 +1,179 @@
+#17 Holy MF canolli!
+
+Using device = mps:0
+Parquet file found. Loaded dataset from disk.
+
+For the future: - [ ] "It might be interesting to analyze the errors at epochs 5, 10, and final best epoch to understand what examples were easiest to master and which took more time." -Gus
+
+
+
+train samples = 5594, validation samples = 699, test samples = 699
+
+
+--retrain flag specified. Ignoring saved model at models/best_root_predictor.pth and training from scratch...
+
+Epoch [10/100], Train Loss: 0.0051, Val Loss: 0.0046
+Epoch [20/100], Train Loss: 0.0015, Val Loss: 0.0028
+Epoch [30/100], Train Loss: 0.0011, Val Loss: 0.0026
+
+Early stopping triggered after 34 epochs. No improvement in validation loss for 10 epochs.
+Best validation loss: 0.002145
+
+============================================================
+MODEL METADATA
+============================================================
+
+Model Architecture:
+  Max word length: 8
+  Character embedding dimension: 38
+  Hidden dimension: 192
+  Number of layers: 2
+  Output characters: 3
+  Alphabet size: 38
+  Label dimension: 114
+  Dropout: 0.5
+
+Model Parameters:
+  Total parameters: 1,352,232
+  Trainable parameters: 1,352,232
+
+Dataset Information:
+  Vocabulary size: 38
+  Training samples: 5,594
+  Validation samples: 699
+  Test samples: 699
+  Batch size: 16
+
+Training Configuration:
+  Number of epochs: 100
+  Learning rate: 0.0015
+  Device: mps
+
+Training Results:
+  Final training loss: 0.000616
+  Final validation loss: 0.002464
+  Best validation loss: 0.002145
+  Best epoch: 24
+
+============================================================
+
+
+============================================================
+TESTING MODEL ON TEST SET
+============================================================
+
+Test Set Evaluation Results:
+  Total test samples: 699
+
+Root-level Metrics:
+  Exact Match Accuracy: 0.9814 (686/699)
+
+Character-level Metrics:
+  Accuracy: 0.9924
+  F1 Score (weighted): 0.9924
+  Precision (weighted): 0.9924
+  Recall (weighted): 0.9924
+
+Sample Predictions (first 100):
+  ✓ Word: شهابا           | Actual: شهب | Predicted: شهب
+  ✓ Word: عمر             | Actual: عمر | Predicted: عمر
+  ✓ Word: بعدا            | Actual: بعد | Predicted: بعد
+  ✓ Word: رتلنا           | Actual: رتل | Predicted: رتل
+  ✓ Word: صبغة            | Actual: صبغ | Predicted: صبغ
+  ✓ Word: صافات           | Actual: صفف | Predicted: صفف
+  ✓ Word: اسلكي           | Actual: سلك | Predicted: سلك
+  ✓ Word: تطرد            | Actual: طرد | Predicted: طرد
+  ✓ Word: يلعب            | Actual: لعب | Predicted: لعب
+  ✓ Word: يضلون           | Actual: ضلل | Predicted: ضلل
+  ✓ Word: خلف             | Actual: خلف | Predicted: خلف
+  ✓ Word: نصرف            | Actual: صرف | Predicted: صرف
+  ✓ Word: أبلغ            | Actual: بلغ | Predicted: بلغ
+  ✓ Word: عرف             | Actual: عرف | Predicted: عرف
+  ✓ Word: تبشر            | Actual: بشر | Predicted: بشر
+  ✓ Word: طمست            | Actual: طمس | Predicted: طمس
+  ✓ Word: جسدا            | Actual: جسد | Predicted: جسد
+  ✓ Word: منوعا           | Actual: منع | Predicted: منع
+  ✓ Word: طبقا            | Actual: طبق | Predicted: طبق
+  ✓ Word: يصنع            | Actual: صنع | Predicted: صنع
+  ✓ Word: عبادة           | Actual: عبد | Predicted: عبد
+  ✓ Word: مستخلفين        | Actual: خلف | Predicted: خلف
+  ✓ Word: جاهلية          | Actual: جهل | Predicted: جهل
+  ✓ Word: أنعام           | Actual: نعم | Predicted: نعم
+  ✓ Word: حميد            | Actual: حمد | Predicted: حمد
+  ✓ Word: مبعوثون         | Actual: بعث | Predicted: بعث
+  ✓ Word: أحكمت           | Actual: حكم | Predicted: حكم
+  ✓ Word: حق              | Actual: حقق | Predicted: حقق
+  ✓ Word: يحذرون          | Actual: حذر | Predicted: حذر
+  ✓ Word: تسفكون          | Actual: سفك | Predicted: سفك
+  ✓ Word: يغرق            | Actual: غرق | Predicted: غرق
+  ✓ Word: ضالون           | Actual: ضلل | Predicted: ضلل
+  ✓ Word: يضاعف           | Actual: ضعف | Predicted: ضعف
+  ✓ Word: أجمعوا          | Actual: جمع | Predicted: جمع
+  ✓ Word: فتونا           | Actual: فتن | Predicted: فتن
+  ✓ Word: يحل             | Actual: حلل | Predicted: حلل
+  ✓ Word: مخلصا           | Actual: خلص | Predicted: خلص
+  ✓ Word: جنة             | Actual: جنن | Predicted: جنن
+  ✓ Word: الأشهاد          | Actual: شهد | Predicted: شهد
+  ✓ Word: تحدث            | Actual: حدث | Predicted: حدث
+  ✓ Word: رحمة            | Actual: رحم | Predicted: رحم
+  ✓ Word: ضامر            | Actual: ضمر | Predicted: ضمر
+  ✓ Word: رجسا            | Actual: رجس | Predicted: رجس
+  ✓ Word: أحسن            | Actual: حسن | Predicted: حسن
+  ✓ Word: لاعنون           | Actual: لعن | Predicted: لعن
+  ✓ Word: غلت             | Actual: غلل | Predicted: غلل
+  ✓ Word: عرفت            | Actual: عرف | Predicted: عرف
+  ✓ Word: ساحرون          | Actual: سحر | Predicted: سحر
+  ✓ Word: زجاجة           | Actual: زجج | Predicted: زجج
+  ✓ Word: كادح            | Actual: كدح | Predicted: كدح
+  ✓ Word: ارزق            | Actual: رزق | Predicted: رزق
+  ✓ Word: أرحم            | Actual: رحم | Predicted: رحم
+  ✓ Word: محظورا          | Actual: حظر | Predicted: حظر
+  ✓ Word: تتركوا          | Actual: ترك | Predicted: ترك
+  ✓ Word: خبيث            | Actual: خبث | Predicted: خبث
+  ✗ Word: مضار            | Actual: ضرر | Predicted: مرر
+  ✓ Word: شققنا           | Actual: شقق | Predicted: شقق
+  ✓ Word: أكفر            | Actual: كفر | Predicted: كفر
+  ✓ Word: ينزل            | Actual: نزل | Predicted: نزل
+  ✓ Word: شاهد            | Actual: شهد | Predicted: شهد
+  ✓ Word: أتخذن           | Actual: تخذ | Predicted: تخذ
+  ✓ Word: قرح             | Actual: قرح | Predicted: قرح
+  ✓ Word: صفح             | Actual: صفح | Predicted: صفح
+  ✓ Word: خلقوا           | Actual: خلق | Predicted: خلق
+  ✓ Word: نبات            | Actual: نبت | Predicted: نبت
+  ✓ Word: مخلدون          | Actual: خلد | Predicted: خلد
+  ✓ Word: أعمال           | Actual: عمل | Predicted: عمل
+  ✓ Word: مرة             | Actual: مرر | Predicted: مرر
+  ✓ Word: حسيبا           | Actual: حسب | Predicted: حسب
+  ✓ Word: ينقلب           | Actual: قلب | Predicted: قلب
+  ✓ Word: منفطر           | Actual: فطر | Predicted: فطر
+  ✓ Word: جلود            | Actual: جلد | Predicted: جلد
+  ✓ Word: كاتبو           | Actual: كتب | Predicted: كتب
+  ✓ Word: رسول            | Actual: رسل | Predicted: رسل
+  ✓ Word: يسلب            | Actual: سلب | Predicted: سلب
+  ✓ Word: تنقمون          | Actual: نقم | Predicted: نقم
+  ✓ Word: حشرنا           | Actual: حشر | Predicted: حشر
+  ✓ Word: صفحا            | Actual: صفح | Predicted: صفح
+  ✓ Word: عبد             | Actual: عبد | Predicted: عبد
+  ✓ Word: استغفر          | Actual: غفر | Predicted: غفر
+  ✓ Word: تفعل            | Actual: فعل | Predicted: فعل
+  ✓ Word: نخل             | Actual: نخل | Predicted: نخل
+  ✓ Word: يغل             | Actual: غلل | Predicted: غلل
+  ✓ Word: ملكت            | Actual: ملك | Predicted: ملك
+  ✓ Word: عهد             | Actual: عهد | Predicted: عهد
+  ✓ Word: شركاء           | Actual: شرك | Predicted: شرك
+  ✓ Word: جنود            | Actual: جند | Predicted: جند
+  ✓ Word: تعرفون          | Actual: عرف | Predicted: عرف
+  ✓ Word: ذرع             | Actual: ذرع | Predicted: ذرع
+  ✓ Word: ألسنة           | Actual: لسن | Predicted: لسن
+  ✓ Word: تذهب            | Actual: ذهب | Predicted: ذهب
+  ✓ Word: سدا             | Actual: سدد | Predicted: سدد
+  ✓ Word: تذكر            | Actual: ذكر | Predicted: ذكر
+  ✓ Word: رحيق            | Actual: رحق | Predicted: رحق
+  ✓ Word: حمار            | Actual: حمر | Predicted: حمر
+  ✓ Word: فعل             | Actual: فعل | Predicted: فعل
+  ✓ Word: أعلنت           | Actual: علن | Predicted: علن
+  ✓ Word: غرفات           | Actual: غرف | Predicted: غرف
+  ✓ Word: يستقدمون        | Actual: قدم | Predicted: قدم
+  ✓ Word: أنصار           | Actual: نصر | Predicted: نصر
+
+============================================================
