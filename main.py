@@ -191,6 +191,11 @@ if __name__ == "__main__":
                 device=device,
             )
     else:
+        # Model file not found - train from scratch
+        if not args.retrain:
+            console.print(
+                f"\n[yellow]Warning: Saved model not found at {MODEL_PATH}. Training the model from scratch...[/yellow]\n"
+            )
         # Train model
         training_losses, validation_losses = train_model(
             model,
