@@ -40,17 +40,17 @@ The model uses a bidirectional LSTM with the following architecture:
 
 ## Building the Docker Container
 
-To build the Docker image with CUDA 12.4.1 support:
+To build the Docker image with CUDA 12.6.3 support:
 
 ```bash
 docker build -t arabic-root-predictor .
 ```
 
-The Dockerfile uses `mambaorg/micromamba:cuda12.4.1-ubuntu22.04` as the base image and includes:
+The Dockerfile uses `mambaorg/micromamba:cuda12.6.3-ubuntu22.04` as the base image and includes:
 
 - Python 3.11 environment
 - All required dependencies from `environment.yml`
-- PyTorch 2.8.0 with CUDA 12.4 support
+- PyTorch 2.9.0 with CUDA 12.6 support
 - Pre-configured Arabic locale support
 
 ### Running the Docker Container
@@ -58,19 +58,19 @@ The Dockerfile uses `mambaorg/micromamba:cuda12.4.1-ubuntu22.04` as the base ima
 By default, the container shows help information:
 
 ```bash
-docker run arabic-root-predictor
+docker run -it arabic-root-predictor
 ```
 
 To run evaluation on the test dataset:
 
 ```bash
-docker run -v $(pwd)/data:/app/data -v $(pwd)/models:/app/models -v $(pwd)/results:/app/results arabic-root-predictor --roots
+docker run -it -v $(pwd)/data:/app/data -v $(pwd)/models:/app/models -v $(pwd)/results:/app/results arabic-root-predictor --roots
 ```
 
 To run training/evaluation:
 
 ```bash
-docker run -v $(pwd)/data:/app/data -v $(pwd)/models:/app/models -v $(pwd)/results:/app/results arabic-root-predictor --retrain
+docker run -it -v $(pwd)/data:/app/data -v $(pwd)/models:/app/models -v $(pwd)/results:/app/results arabic-root-predictor --retrain
 ```
 
 <!--**Note:** Use volume mounts for `data/`, `models/`, and `results/` directories to persist data and outputs outside the container.-->
@@ -225,5 +225,5 @@ The model uses the **Al-Mus'haf Corpus Arabic standard tagset**, filtered to:
 ## Requirements
 
 - Python 3.11
-- PyTorch 2.8.0 (with CUDA 12.4 support for GPU)
+- PyTorch 2.8.0 (with CUDA 12.6 support for GPU)
 - See `environment.yml` or `requirements.txt` for full dependency list
