@@ -1,5 +1,5 @@
 # Use micromamba base image with CUDA 12.4.1 support
-FROM mambaorg/micromamba:cuda12.4.1-ubuntu22.04
+FROM mambaorg/micromamba:cuda12.6.3-ubuntu22.04
 
 # Metadata labels
 LABEL maintainer="Arabic Root Prediction Model"
@@ -54,4 +54,3 @@ RUN mkdir -p /app/models /app/results
 # Default to showing help information
 ENTRYPOINT ["micromamba", "run", "-n", "roots-predictor", "python", "main.py"]
 CMD ["--info"]
-#CMD ["micromamba", "run", "-n", "roots-predictor", "python", "main.py", "--info"]
