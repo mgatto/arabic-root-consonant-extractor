@@ -16,19 +16,16 @@ dependencies:
   - scikit-learn=1.6.1
   - matplotlib=3.9.2
   
+  # Text processing and localization
+  - pyicu=2.14  # Available via conda-forge
+  
+  # Utilities and tooling
+  - rich=13.7.0  # Console output formatting
+  - pyarrow=18.0.0  # Optimized parquet I/O
+
+  
   # Pip-only packages
+  # Note: torch, torchvision, torchaudio are installed separately in Dockerfile
+  # with CUDA support via pip using --index-url https://download.pytorch.org/whl/cu124
   - pip:
-    # Text processing and localization
-    - PyICU==2.14
-    
-    # Console output formatting
-    - rich==13.7.0
-    
-    # Type hints for PyTorch
-    - torchtyping==0.1.5
-    
-    # Optional: Uncomment if needed for optimized parquet I/O
-    - pyarrow==18.0.0
-    
-    # Note: torch, torchvision, torchaudio are installed separately in Dockerfile
-    # with CUDA support via pip using --index-url https://download.pytorch.org/whl/cu124
+    - torchtyping==0.1.5  # Type hints for PyTorch
