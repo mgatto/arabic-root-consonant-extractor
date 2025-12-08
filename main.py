@@ -45,6 +45,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Display comprehensive help information and exit",
     )
+    parser.add_argument(
+        "--roots",
+        action="store_true",
+        help="Run evaluation on the test dataset (loads saved model if available)",
+    )
     args = parser.parse_args()
 
     # Display help information if requested
