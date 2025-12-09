@@ -121,7 +121,7 @@ Run evaluation on the test dataset (loads saved model if available):
 python main.py --roots
 ```
 
-Or simply (default behavior):
+Or simply (default behavior - loads saved model if available and runs evaluation, otherwise trains from scratch):
 
 ```bash
 python main.py
@@ -263,7 +263,7 @@ The `/notebooks` directory contains a Jupyter notebook for exploratory data anal
 The model generates several outputs:
 
 - **Model Checkpoint**: `models/best_root_predictor.pth` (saved automatically during training)
-- **Training Plot**: `results/training_losses.png` (only when `--retrain` is used)
+- **Training Plot**: `results/training_losses_{timestamp}.png` (only when `--retrain` is used, e.g., `training_losses_20251203_172228.png`)
 - **Console Output**:
   - Model metadata (architecture, parameters, dataset info)
   - Training results (if retrained)
