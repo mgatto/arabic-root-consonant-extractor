@@ -65,9 +65,10 @@ class ArabicCharVectorizer(BaseEstimator, TransformerMixin):
         one_hot: bool = False,
     ) -> List[int]:
         """
-        Convert `text` into a list of integer indices.
-        Unknown characters are mapped to `<unk>`.
+        Convert `text` into a list of integer indices. Unknown characters are mapped to `<unk>`.
         """
+        # This will still work if text is an array of root characters, not just a joined string.
+        # TODO update type hint? Isn't it better when it's just one type of input? Hmmm.
         indices = [
             self._index_map.get(ch, self._control_tokens.index("<unk>")) for ch in text
         ]

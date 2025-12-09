@@ -353,6 +353,7 @@ if __name__ == "__main__":
         word_text = roots_df.iloc[dataset_idx]["normalized"]
         is_correct = all_predicted_roots[i] == all_actual_roots[i]
         status = "[green]✓[/green]" if is_correct else "[red]✗[/red]"
+
         # Color predicted root: green if correct, red if incorrect
         predicted_root_display = (
             f"[green]{all_predicted_roots[i]}[/green]"
