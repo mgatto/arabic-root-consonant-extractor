@@ -243,7 +243,7 @@ The project is organized as follows:
 
 ### Additional Files
 
-The `/notebooks` directory contains an Jupyter notebook for exploratory data analysis. It is large, and rather messy. YMMV.
+The `/notebooks` directory contains a Jupyter notebook for exploratory data analysis. It is large, and rather messy. YMMV.
 
 ### Default Hyperparameters
 
@@ -287,5 +287,5 @@ The model uses the **Al-Mus'haf Corpus Arabic standard tagset**, filtered to:
 ## Requirements
 
 - Python 3.11
-- PyTorch 2.8.0 (with CUDA 12.6 support for GPU)
+- PyTorch 2.9.0 (with CUDA 12.6 support for GPU)
 - See `environment.yml` or `requirements.txt` for full dependency list
