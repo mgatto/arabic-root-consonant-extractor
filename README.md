@@ -247,7 +247,7 @@ The `/notebooks` directory contains a Jupyter notebook for exploratory data anal
 
 ### Default Hyperparameters
 
-- **Train/Validation/Test Split**: 80%/10%/10% (stratified by root class)
+- **Train/Validation/Test Split**: 80%/10%/10% (random split with fixed seed for reproducibility)
 - **Batch Size**: 16
 - **Number of Epochs**: 100
 - **Learning Rate**: 0.0015
