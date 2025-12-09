@@ -206,12 +206,12 @@ The project is organized as follows:
 ├── roots_generator_model.py         # Neural network model definition (bidirectional LSTM)
 ├── mushaf_dataset.py                # PyTorch Dataset class for the Arabic corpus
 ├── mushaf_data_provider.py          # Data loading and preprocessing from CSV
-├── arabic_char_vectorizer.py       # Character-level vectorization for Arabic text
+├── arabic_char_vectorizer.py        # Character-level vectorization for Arabic text
 ├── arabic_embedding_vectorizer.py   # Character embedding vectorizer (alternative approach)
 ├── utils.py                         # Utility functions (training, evaluation, plotting)
 ├── duplicates.py                    # Script to analyze dataset splits for duplicates
-├── environment.yml                   # Conda/mamba environment specification
-├── requirements.txt                  # Pip requirements (for pip-only installations)
+├── environment.yml                  # Conda/mamba environment specification
+├── requirements.txt                 # Pip requirements (for pip-only installations)
 ├── Dockerfile                       # Docker container configuration
 ├── CHANGELOG                        # Git commit history (from parallel "scratch" repo)
 ├── README.md                        # This file
@@ -225,9 +225,11 @@ The project is organized as follows:
 ├── models/                          # Trained model checkpoints
 │   └── best_root_predictor.pth      # Saved model weights (created during training)
 │
+├── notebooks/                       # Jupyter notebooks for data explorations
+│ 
 └── results/                         # Training outputs and visualizations
     ├── training_losses*.png         # Training/validation loss plots
-    ├── training_graph*.png           # Additional training visualizations
+    ├── training_graph*.png          # Additional training visualizations
     └── run_*.txt                    # Training run logs
 ```
 
